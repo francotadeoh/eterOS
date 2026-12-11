@@ -97,9 +97,11 @@ corrió y se calla es peor que no tenerlo, porque ocupa el lugar del que sí hab
 Esa es la razón de fondo por la que el paso 3 no se saltea: no es una preferencia técnica, es lo que
 hace que el equipo esté adentro.
 
-**Si además alguien del equipo instala el sistema**, es el caso de la segunda máquina con una
-diferencia: hereda el negocio y el diagnóstico, y **los frenos los confirma, no los escribe**. Los
-frenos son de quien responde por el negocio.
+**Si además alguien del equipo instala el sistema**, hereda el negocio y **los frenos los confirma, no
+los escribe**: los frenos son de quien responde por el negocio. **Y si cada socio va a tener el suyo,
+a cargo de un área**, eso es **modo equipo**, y tiene su propio dueño: `modo-equipo.md`. Ahí el
+negocio, los frenos y los objetivos del año se escriben una sola vez en el lugar compartido, y cada
+socio publica ahí la auditoría de su área.
 
 Y el contrato de datos gana una fila: **quién escribe qué, desde dónde**. Dos personas con el mismo
 sistema escribiendo sobre el mismo campo es la regla 3 fallando, y no se nota hasta que un número

@@ -104,6 +104,10 @@ forma:
 
 **Regla:** no se pregunta lo que ya está escrito en algún lado.
 
+**Si existe `equipo.md`, la instalación es de un socio de un equipo y el rastro no está en esta
+carpeta: está en el Núcleo.** Leé `referencias/modo-equipo.md`, sección «Cómo se retoma», y seguí desde
+ahí. La lista de abajo no aplica: busca en el disco archivos que en modo equipo no se escriben nunca.
+
 **Si existe `hoja-de-ruta.md` con `camino: emprender`, mirá primero su `fase` en
 `referencias/caminos.md`.** Mientras la persona está en el autoconocimiento, esta lista no aplica: la
 mandaría a un onboarding de un negocio que todavía no existe. Desde `fase: sistema` en adelante, sí.
@@ -229,9 +233,18 @@ Preguntá: **"¿Cuánta gente trabaja hoy en tu negocio, contándote?"**
 
 Anotá el perfil. Cambia cuántas preguntas hacés y cuántos objetivos abrís, **no** cambia el sistema.
 
+**Y en Empresarios, una pregunta más: *"¿Esto lo instalás para vos, o para un equipo donde cada socio
+va a tener el suyo?"*** Si es para él, seguí como está escrito y no la nombres más. **Si es un equipo,
+leé `referencias/modo-equipo.md` antes de seguir**: es el dueño de ese modo. Cambia el orden —conectar
+el lugar compartido va primero— y cambia dónde se escribe todo: lo del negocio una sola vez, para
+todos, y nada del negocio en esta computadora. Cada paso de abajo dice en una línea qué cambia.
+
 ## Paso 1 · Onboarding
 
 Leé `referencias/perfiles.md` para saber cuántas preguntas te tocan.
+
+**En modo equipo, este paso lo hace solo el dueño, y se escribe en el Núcleo, no en `negocio.md`.** Un
+socio que se suma no lo contesta: lo lee y se lo cuenta. Ver `referencias/modo-equipo.md`.
 
 **Buscá antes de preguntar, igual que en RECONSTRUIR.** Si la persona pegó algo —un documento, un
 plan, la descripción de su negocio— o hay una herramienta ya conectada en esta sesión, **leelo
@@ -311,6 +324,9 @@ lo necesitaba.
 **En el camino Emprender este paso es la auditoría de tu semana**, y está en
 `referencias/tu-semana.md`: no hay negocio que auditar todavía. Lo que sigue es para Empresarios.
 
+**En modo equipo, la auditoría es del área de este socio**, y el resultado va a su fila del Núcleo con
+él como dueño, no a `diagnostico.md`. Ver `referencias/modo-equipo.md`.
+
 **Activá `auditor-de-procesos-pyme` acá.** Es el skill que hace este paso; no lo reemplaces por tu
 propio criterio. **Pero no lo largues desde el principio: pasale lo que acabás de escribir en
 `negocio.md` y arrancalo por su Fase 2.** Su Fase 1 vuelve a preguntar casi todo lo que la persona
@@ -375,6 +391,9 @@ sirve, por más correcto que sea.
 vive la información del negocio; a partir de acá **trabaja ahí adentro**. Un sistema que guarda el
 estado en el disco de una persona deja al equipo afuera, que es el problema que vino a resolver.
 
+**En modo equipo este paso va primero, antes del onboarding, y sin él no se sigue**: sin un lugar que
+lean todos no hay forma de que haya un solo negocio. Ver `referencias/modo-equipo.md`.
+
 **Leé `referencias/conectar-la-fuente-de-verdad.md` antes de hacer esto.** Trae la regla del botón,
 cómo se comprueba y cómo se escribe el hueco. Lo esencial:
 
@@ -407,7 +426,8 @@ lo que cambia es lo que se escribe después.
   la otra. Las dos van a leer de acá."* En la segunda máquina **no se rehace el onboarding**: se
   conecta esta misma herramienta y se reconstruye. Anotá `maquinas: varias`.
 - **Si además hay equipo**, la respuesta corta es que **el equipo no instala nada**: mira y trabaja
-  en la herramienta, que es donde el sistema escribe. Anotá `equipo_adentro: sí`.
+  en la herramienta, que es donde el sistema escribe. Anotá `equipo_adentro: sí`. (Si cada socio va a
+  instalar el suyo, eso ya se decidió en el paso 0: es modo equipo.)
 - **Los frenos son la excepción y se avisa en una línea**, sin alarmar: *"La lista de lo que no hago
   sin preguntarte vive en cada computadora, para que funcione aunque se caiga internet. Si algún día
   no coinciden, te aviso y decidís vos."* El detalle está en `referencias/fuente-de-verdad.md`.
@@ -434,6 +454,10 @@ anotado como deuda.
 mira el equipo.** Hasta este punto todo lo que hiciste fue preguntar y anotar en el disco de la
 persona: no había nada que un freno pudiera frenar. Del paso 5 en adelante sí. Poner los frenos
 después de la primera escritura es escribirlos cuando ya no sirven.
+
+**En modo equipo los frenos son del negocio y viven en el Núcleo:** los escribe el dueño, y cada
+socio los confirma y se lleva una copia de trabajo con fecha. Ver `referencias/modo-equipo.md`, «Los
+frenos, en modo equipo». Lo que sigue es cómo se escriben.
 
 Copiá `plantillas/frenos.md` a `~/.claude/eteros/frenos.md` y completalo **con la persona**.
 Preguntale: *"¿Qué cosas no querés que haga nunca sin preguntarte primero?"*
@@ -502,6 +526,9 @@ sin `Calidad de las horas` no entra al catálogo.**
 información del negocio está desordenada y no se puede sistematizar encima, pasá antes por
 `arquitecto-de-informacion`. Si ya está ordenada, salteálo.
 
+**En modo equipo, cada proceso lleva además su área, su dueño, de qué otra área depende y a cuál
+impacta**, y la línea base es la del área, en su fila del Núcleo. Ver `referencias/modo-equipo.md`.
+
 **Dónde escribir el mapa:** si el **paso 3** dejó la fuente de verdad conectada, el catálogo de
 procesos **vive ahí**, no en el disco. En disco queda, como mucho, una copia derivada con fecha de
 corte visible. **Lo que manda es la conexión, no que la persona la haya nombrado.**
@@ -552,6 +579,9 @@ preguntá qué se saca a cambio. Se descentraliza sacando piezas, no sumando coo
 
 **El onboarding no cierra sin esto.** Sin saber a dónde va el negocio, el primer objetivo del sistema
 sale sin nada arriba: se elige por lo que es cómodo de construir, no por lo que mueve el año.
+
+**En modo equipo los escribe el dueño, una vez, en el Núcleo.** Un socio que se suma los lee y no los
+vuelve a preguntar. Su área tiene su hoja de ruta, que dice a cuál de estos sirve cada objetivo.
 
 **Buscá antes de escribir.** Casi siempre ya existen en algún lado —un plan, una estrategia, un
 tablero, una hoja con las metas del año—. **Si existen, ese documento es el dueño y vos apuntás.**
@@ -688,6 +718,11 @@ cosas, y las cinco se miran, no se opinan, en los dos caminos:
 4. Cada **objetivo abierto** con `sirve_a`.
 5. Si el catálogo tiene filas en `no se pudo medir`, **ningún total de horas publicado**.
 
+**En modo equipo, las cinco se miran en el Núcleo**, sobre el negocio y sobre el área de este socio, y
+`equipo.md` reemplaza a `negocio.md` en la primera. **Y se suman dos:** en esta computadora no hay
+ningún archivo del negocio (`negocio.md`, `diagnostico.md`, objetivos, línea base, `procesos/`), y si
+hay otras áreas en el Núcleo, al menos un proceso de esta dice con cuál se cruza.
+
 **Lo que falte se dice y se arregla acá, no después.** Una instalación a la que le falta una de las
 cinco no está cerrada: está sin terminar y con cara de terminada, y la persona se entera meses más
 tarde, el día que le pide al sistema un número que no puede sostener.
@@ -707,6 +742,11 @@ alguno falta, esto no era OPERAR y volvés a la tabla de arriba.**
 lo primero que te dice es que algo se rompió, arrancar por los objetivos del año son veinte turnos
 antes de hablar de lo que vino a resolver, y para el turno veinte ya se fue. Atendé lo roto, y los
 chequeos de una sola vez que siguen quedan para cuando eso esté encaminado.
+
+**Si existe `equipo.md`, es un socio de un equipo:** donde abajo dice `negocio.md`, se lee `equipo.md`,
+y lo del negocio se lee del Núcleo. Las tres diferencias de operar en equipo están en
+`referencias/modo-equipo.md`, «Cómo se opera», y la comparación de frenos de abajo se hace contra el
+Núcleo, como dice ahí.
 
 **Lo primero, una sola vez:** mirá el frontmatter de `negocio.md`. Si `conexion` está en `pendiente` o
 vacía, la instalación quedó sin terminar aunque parezca completa: hacé el **paso 3 de la instalación**

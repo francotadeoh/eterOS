@@ -258,6 +258,49 @@ No se disimula y no frena la instalación:
 5. **Mientras haya hueco entero, el disco es la fuente de verdad provisoria** y se dice que es
    provisoria, con fecha. Un derivado con fecha de corte visible, nunca una segunda copia editable.
 
+## En modo equipo, si el equipo no quiere sumar una herramienta
+
+**Si los socios usan una organización de Claude y no quieren abrir otra herramienta, el Núcleo puede
+ser una página de Claude con datos compartidos.** Vive adentro de Claude, la ven todos los de la
+organización, y el sistema la lee y la escribe desde cada computadora. Es la opción para el equipo que
+dice *"no queremos otra app"*, y tiene algo que muchas herramientas no: **cada socio puede escribir
+solo lo suyo, y eso lo hace cumplir la página, no la buena voluntad del sistema.**
+
+Se arma así, y lo hace el sistema, no la persona:
+
+1. **El dueño la publica** desde su sesión, con `plantillas/nucleo.html`, y le declara datos
+   compartidos con estas reglas: lo que es de todos (`nucleo`) lo escribe solo el dueño; cada socio
+   escribe solo su fila de socios (`socios/{self}`) y su área (`areas/{self}`), y **nadie, ni el
+   dueño, escribe el área de otro**. Todos leen todo.
+
+   ```json
+   {"db": {"rules": [
+     {"path": "nucleo", "read": "view", "write": "owner"},
+     {"path": "socios", "read": "view", "write": "owner"},
+     {"path": "socios/{self}", "read": "view", "write": "interact"},
+     {"path": "areas", "read": "view", "write": "self"},
+     {"path": "areas/{self}", "read": "view", "write": "interact"}
+   ]}, "user": {}}
+   ```
+
+   Los procesos de cada área van adentro de su fila de área, para que la misma regla los cubra. La
+   lista de socios que arma el dueño al abrir el equipo va en `nucleo`; cada socio crea su propia
+   fila cuando instala.
+2. **El dueño la comparte con la organización, con permiso para aportar** (no solo para ver), desde
+   el botón de compartir de la página. **Es el único paso que hace una persona**, y se declara antes,
+   igual que el alta de una cuenta: sin eso, los demás la ven pero no pueden publicar su área.
+3. **Cada socio se conecta pasándole al sistema el link de la página.** Se comprueba igual que
+   cualquier otra: leyendo el negocio y diciéndolo.
+
+**Cómo se saca lo que hay adentro:** el sistema lo baja como archivo cuando se lo piden, tabla por
+tabla. Que se pueda sacar es parte de la regla: un Núcleo del que no se pueden llevar los datos es una
+dependencia nueva, y el sistema vino a sacar dependencias.
+
+**Los límites, dichos antes:** solo sirve si todos los socios están en la misma organización de
+Claude; si alguien sale de la organización, deja de verla; y si el equipo después quiere una
+herramienta de gestión de verdad, se baja todo y se pasa. Eso es una migración, y se trabaja como
+objetivo, no en la instalación.
+
 ## El error que hay que evitar
 
 **Ofrecer un catálogo.** "¿Qué querés conectar: Notion, Slack, Drive, Airtable?" convierte un paso de
