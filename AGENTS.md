@@ -67,7 +67,8 @@ una empresa—: lo corre GitHub sobre un clon limpio, y lo lee cualquiera.
 repo sino **la instalación que le quedó a una persona**, y en el agregado corren solo sus controles.
 El agregado del repo contesta *"¿está sano el repo?"*; el rojo de la instancia de alguien contesta
 otra cosa, y un rojo que significa dos cosas distintas se empieza a ignorar. Ese gate se corre
-aparte, con la ruta de la instancia:
+aparte, con la ruta de la instancia (el agregador público también lo respeta: de un gate de
+`verificar/gates/` con esa línea, corre solo los controles):
 
 ```bash
 python3 _build/V8-instalacion-de-una-persona.py ~/.claude/eteros
@@ -106,12 +107,15 @@ _build/control-negativo-verificar.sh
 | `skills/eteros/referencias/` | el criterio que el método consulta. Un tema, un dueño |
 | `skills/eteros/referencias/caminos.md` | **el dueño único de la regla de camino**: Emprender, Empresarios, Corporativo. La hoja de ruta de Emprender y su regla de retomar viven ahí |
 | `skills/eteros/referencias/tu-semana.md`<br>`skills/eteros/referencias/equipo-de-una-persona.md` | los pasos 2 y 5 del camino Emprender. Dejan los mismos archivos que en Empresarios, para que RECONSTRUIR y el cierre no cambien |
+| `skills/eteros/referencias/modo-equipo.md` | **el dueño único del modo equipo**: varios socios del mismo negocio, cada uno con su instalación, y el negocio una sola vez en el Núcleo. La pregunta que lo abre está en el paso 0 |
+| `skills/eteros/plantillas/equipo.md`<br>`skills/eteros/plantillas/nucleo.html` | lo que queda en la computadora de cada socio (punteros, nada del negocio) y la página de Claude que puede hacer de Núcleo |
 | `skills/autoconocimiento/` | la etapa A del camino Emprender. **Funciona también suelto**, sin eterOS instalado: escribe en `~/.claude/autoconocimiento/`, nunca en `~/.claude/eteros/` |
 | `skills/auditor-de-procesos-pyme/` | el paso 2. Lo activa el método |
 | `skills/sistematizador-de-procesos/`<br>`skills/arquitecto-de-informacion/`<br>`skills/orquestador-de-skills/` | corren **después** del cierre. Ojo con el freno 3 |
 | `verificar/verificar.sh` | **la verificación pública.** Corre `verificar/gates/*.py` y devuelve un estado |
 | `verificar/gates/` | los gates públicos (`referencias`, `formato`, `contradicciones`) y `_comun.py`, lo que comparten |
 | `verificar/control-negativo-verificar.sh` | el control negativo del agregador público |
+| `verificar/gates/equipo_instalaciones.py` | el único gate público que mide **una instancia**: lo que les quedó a los socios de un equipo (carpeta con `nucleo.json` y `maquinas/`). En el agregado corren solo sus controles |
 | `.github/workflows/verificar.yml` | corre los dos de arriba en cada PR y en cada push a `main` |
 | `_build/V<n>-*.py` | los gates privados. Cada uno trae sus controles negativos con `--controles` |
 | `_build/V8-instalacion-de-una-persona.py` | el único que mira **una instalación de una persona**, no el repo. Se engancha en el paso 8 |

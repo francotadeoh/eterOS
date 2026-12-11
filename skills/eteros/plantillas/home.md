@@ -29,6 +29,10 @@ que guarda el estado en un disco deja al equipo afuera. Ese orden no se saltea.
                     Incluye qué versión del sistema tenés instalada
 ```
 
+**Si sos socio de un equipo**, en vez de `negocio.md` y `diagnostico.md` hay un `equipo.md` que dice
+dónde está el Núcleo, y `frenos.md` es una copia de trabajo. El negocio, tu área y tus procesos están
+en el Núcleo. Ver `referencias/modo-equipo.md`.
+
 **Los objetivos y el catálogo de procesos no están acá: viven en la herramienta conectada**, que es
 la que mira tu equipo. Este disco guarda el criterio y el estado, no el estado del negocio.
 

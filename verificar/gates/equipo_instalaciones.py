@@ -112,6 +112,13 @@ def _medir_maquina(nombre, ruta):
     return estado, hallazgos, fm
 
 
+def _hay(valor):
+    """La auditoría puede venir como texto, lista o tabla: cuenta si tiene algo adentro."""
+    if isinstance(valor, str):
+        return bool(valor.strip())
+    return bool(valor)
+
+
 def _texto(valor):
     return (valor or "").strip().lower() if isinstance(valor, str) else ""
 
@@ -156,7 +163,7 @@ def _medir_nucleo(nucleo, conectadas):
         if _texto(a.get("dueno")) != socio:
             estado = ENCONTRE
             hallazgos.append(f"{nombre}: el área «{fm.get('area')}» tiene otro dueño en el Núcleo")
-        if not (a.get("auditoria") or "").strip():
+        if not _hay(a.get("auditoria")):
             estado = ENCONTRE
             hallazgos.append(f"{nombre}: la auditoría del área «{fm.get('area')}» no está en el Núcleo")
     for p in nucleo["procesos"]:
@@ -319,6 +326,8 @@ CONTROLES = [
      _nucleo(lambda n: n["areas"][1].update(escrito_por="Ana")), ENCONTRE),
     ("la auditoría de un socio no está en el Núcleo",
      _nucleo(lambda n: n["areas"][1].update(auditoria="")), ENCONTRE),
+    ("la auditoría de un área guardada como tabla, no como texto, da limpio",
+     _nucleo(lambda n: n["areas"][1].update(auditoria={"procesos": 2, "dependen_de_el": 1})), LIMPIO),
     ("dos áreas y ninguna dependencia marcada", _nucleo(_sin_cruces), ENCONTRE),
     ("dos socios marcados como dueño",
      _nucleo(lambda n: n["socios"][1].update(es_dueno=True)), ENCONTRE),

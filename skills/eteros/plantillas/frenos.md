@@ -4,6 +4,10 @@
 > frenos **propios**, y hereda estos por referencia. Dos copias de un freno son dos verdades sobre
 > qué se puede tocar, que es el peor lugar posible para tener ambigüedad.
 
+> **En modo equipo, este archivo es una copia de trabajo**: los frenos son del negocio, viven en el
+> Núcleo y los escribe el dueño. Esta copia se actualiza sola y se compara al arrancar. Ver
+> `referencias/modo-equipo.md`.
+
 > **Este archivo vive en el disco, y es a propósito.** Un freno tiene que funcionar cuando la
 > conexión no responde; si dependiera de leer algo por internet, sería una barrera con horario.
 >

@@ -103,7 +103,12 @@ freno propio de sus objetivos, que es donde ya van los frenos que no son de todo
 
 **En modo equipo, conectar el Núcleo va primero**, antes del onboarding: es lo que decide si esta
 instalación abre el equipo o se suma a uno que ya existe. Es el paso 3 del método, adelantado, con
-todas sus reglas.
+todas sus reglas, salvo una: como todavía no hubo auditoría, **la recomendación sale de una sola
+pregunta**, la 6 del onboarding: *"¿Dónde mira el equipo cómo va el negocio?"*. Si el que instala se
+suma a un equipo, casi siempre la respuesta es el link que le pasó el dueño.
+
+De las dos preguntas del paso 3, en equipo queda una: *"¿Trabajás en más de una computadora?"*, que se
+anota en `maquinas` de `equipo.md`. La otra ya está contestada: hay equipo.
 
 Con el Núcleo conectado y comprobado, **mirá si ya tiene un negocio**. Eso decide, y no se pregunta:
 
@@ -150,8 +155,12 @@ dueño crea el negocio**, aunque tenga ganas de adelantar.
    Socios: no se inventan áreas. **La línea base del área** se congela en su fila de Áreas.
 6. **Su hoja de ruta**, en su fila de Áreas: los próximos objetivos de su área, en orden, cada uno con
    a qué objetivo del negocio sirve.
-7. **Paso 7, su primer objetivo**, del área y en el Núcleo. **Paso 8, el cierre**, con la revisión de
-   abajo.
+7. **Paso 7, su primer objetivo**, del área y en el Núcleo. **Paso 8, el cierre**, con la revisión que
+   dice el paso 8 para modo equipo.
+
+**Las dos veces que se ofrece cortar, en equipo, son estas:** después de confirmar los frenos, y
+después de publicar la auditoría del área. Con la misma regla de siempre: primero qué sigue, después
+la oferta.
 
 ### Si el Núcleo no responde
 
@@ -161,7 +170,13 @@ o la persona no quiere dar el acceso, se declara el hueco igual que siempre, y a
 - **No se arma el negocio en el disco.** Ni el dueño ni nadie. Guardarlo ahí *"mientras tanto"* es
   exactamente cómo nacen las copias: el día que se conecte, ya hay una versión del negocio que no es la
   del Núcleo, y otra en la computadora de cada uno que hizo lo mismo.
-- **Se escribe `equipo.md` con `conexion: hueco` y el motivo**, y nada más.
+- **Se escribe `equipo.md` con `conexion: hueco` y el motivo**, y `estado/version.json`, que es de la
+  máquina. Nada más.
+- **Si el hueco es de la herramienta** —no entra con un botón, o no se pudo leer— y los socios usan
+  una organización de Claude, **se ofrece una vez la página de Claude como Núcleo**
+  (`conectar-la-fuente-de-verdad.md`, «En modo equipo, si el equipo no quiere sumar una
+  herramienta»). Es la versión en equipo de *abrir una al lado*. Si el hueco es de la persona, no se
+  ofrece nada, igual que siempre.
 - **Se dice en una línea y se ofrece retomar:** *"Sin el lugar compartido, lo que armemos quedaría
   solo en tu computadora y tus socios no lo verían. Lo dejo anotado: cuando esté, arrancamos desde
   acá."*

@@ -10,6 +10,20 @@ Qué podés hacer ahora que antes no. La versión de arriba es la última.
 
 ---
 
+## v1.6 — diciembre 2026
+
+**Si son varios socios, cada uno tiene su sistema y el negocio es uno solo.** El primero que instala
+carga el negocio, los frenos y los objetivos del año en un lugar compartido. Los demás los leen, no los
+vuelven a contestar, y solo arman lo de su área.
+
+**Se ve cómo se cruzan las áreas.** Cada socio publica la auditoría de su área con su nombre, marca de
+qué otra área depende y a cuál le cambia el trabajo, y nadie puede escribir encima de lo de otro.
+
+**Si el equipo no quiere sumar otra herramienta**, el lugar compartido puede ser una página adentro de
+Claude, que ven todos los de la organización.
+
+---
+
 ## v1.5 — diciembre 2026
 
 **Si usás Claude en varios frentes, las decisiones ya no se pierden entre uno y otro.** Un mapa de

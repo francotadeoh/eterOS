@@ -8,6 +8,7 @@ socio:                       # el nombre de esta persona, igual que en la tabla 
 area:                        # su área, igual que en la tabla Áreas. Vacía = todavía no la dijo
 rol:                         # su rol en el negocio, en sus palabras
 es_dueno: no                 # sí | no. "sí" solo para quien responde por el negocio: escribe lo que es de todos
+maquinas: una                # una | varias. Con "varias", en la otra computadora se reconstruye, no se reinstala
 frenos_copiados_el:          # AAAA-MM-DD de la última copia de los frenos del Núcleo a frenos.md
 actualizado: AAAA-MM-DD
 ---
