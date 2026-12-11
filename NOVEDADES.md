@@ -22,6 +22,9 @@ qué otra área depende y a cuál le cambia el trabajo, y nadie puede escribir e
 **Si el equipo no quiere sumar otra herramienta**, el lugar compartido puede ser una página adentro de
 Claude, que ven todos los de la organización.
 
+**Los socios pueden trabajar todo desde la app de Claude, sin terminal.** Cada área tiene su proyecto
+compartido, y si cerrás la ventana en el medio, la próxima vez sigue desde donde quedaste.
+
 ---
 
 ## v1.5 — diciembre 2026

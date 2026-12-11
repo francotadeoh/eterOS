@@ -53,7 +53,7 @@ cuándo** (`escrito_por` y `actualizado`): sin eso no hay forma de saber si algu
 | Tabla | Cuántas filas | Quién la escribe | Qué tiene |
 |---|---|---|---|
 | **Negocio** | **una** | el dueño | lo mismo que `plantillas/negocio.md` (las siete preguntas, en sus palabras), más la conexión |
-| **Socios** | una por socio | cada socio la suya; el dueño anota a los que faltan | nombre, área, rol, sus proyectos, y si es el dueño (**uno solo lo es**) |
+| **Socios** | una por socio | cada socio la suya. La lista de los que faltan la anota el dueño en Negocio | nombre, área, rol, sus proyectos, y si es el dueño (**uno solo lo es**). Si instaló en Cowork, además `entorno: cowork`, cómo quedó la conexión y su `estado` (ver *En Cowork*) |
 | **Frenos** | **una** | el dueño | la lista de `plantillas/frenos.md`, completa |
 | **Objetivos del negocio** | **una** | el dueño | lo de `plantillas/objetivos-del-negocio.md` |
 | **Áreas** | una por área | **el dueño de esa área** | su dueño, su auditoría, su línea base congelada y su hoja de ruta |
@@ -70,7 +70,8 @@ adentro: sus procesos tienen su nombre, pero la auditoría del área es una. Dos
 
 ## Qué queda en cada computadora
 
-**Punteros y estado de máquina. Nada del negocio.**
+**Punteros y estado de máquina. Nada del negocio.** Esto es en Claude Code; en Cowork no queda nada
+en la computadora, y todo va al Núcleo y al proyecto del área: ver *En Cowork*.
 
 | En el disco de cada socio | Qué es |
 |---|---|
@@ -126,8 +127,8 @@ dueño crea el negocio**, aunque tenga ganas de adelantar.
 1. **Paso 1, el onboarding, escrito en el Núcleo.** Las mismas siete preguntas, en sus palabras, en la
    fila de Negocio. No en el disco.
 2. **Los socios y sus áreas.** *"¿Quiénes son los socios, y de qué se ocupa cada uno?"* Su propia fila
-   en Socios, y la lista de los demás con el área que les ve, para que cada uno la confirme al
-   instalar. Si no sabe el área de alguien, queda vacía y la dice ese socio.
+   en Socios, y la lista de los demás con el área que les ve, en la fila de Negocio, para que cada uno
+   la confirme al instalar: la fila de Socios de cada uno la crea ese socio. Si no sabe el área de alguien, queda vacía y la dice ese socio.
 3. **Paso 4, los frenos, en el Núcleo.** Con las mismas preguntas, sabiendo que son de todos:
    *"Esta lista vale para todos los socios. ¿Qué no querés que haga el sistema de nadie sin preguntar?"*
    Después se copia a `frenos.md` de esta computadora, con fecha.
@@ -148,9 +149,10 @@ dueño crea el negocio**, aunque tenga ganas de adelantar.
 3. **Los frenos, a confirmar.** Leéle la lista del Núcleo y copiala a `frenos.md` con fecha. Si quiere
    sumar uno, ver *Los frenos, en modo equipo*.
 4. **Paso 2, la auditoría de su área.** La misma auditoría, recortada a lo que hace él y a lo que pasa
-   por su área. El resultado va a su fila de Áreas, con él como dueño. No a `diagnostico.md`.
+   por su área. En lugar de las siete preguntas, vuelven tres, sobre su área: la 3, la 4 y la 7 del
+   onboarding. El resultado va a su fila de Áreas, con él como dueño. No a `diagnostico.md`.
 5. **Paso 5, los procesos de su área**, en la tabla de Procesos, con su área y su nombre. **Y de cada
-   uno, dos preguntas más:** *"¿Para hacer esto, esperás algo de otra área?"* (`depende_de`) y *"¿Lo
+   uno, dos preguntas más** (si la auditoría ya lo dijo, se le confirma en vez de preguntarlo): *"¿Para hacer esto, esperás algo de otra área?"* (`depende_de`) y *"¿Lo
    que sale de acá le cambia el trabajo a otra área?"* (`impacta_a`). Con las áreas que ya están en
    Socios: no se inventan áreas. **La línea base del área** se congela en su fila de Áreas.
 6. **Su hoja de ruta**, en su fila de Áreas: los próximos objetivos de su área, en orden, cada uno con
@@ -171,7 +173,8 @@ o la persona no quiere dar el acceso, se declara el hueco igual que siempre, y a
   exactamente cómo nacen las copias: el día que se conecte, ya hay una versión del negocio que no es la
   del Núcleo, y otra en la computadora de cada uno que hizo lo mismo.
 - **Se escribe `equipo.md` con `conexion: hueco` y el motivo**, y `estado/version.json`, que es de la
-  máquina. Nada más.
+  máquina. Nada más. **En Cowork no se escribe nada**, porque no hay dónde: se dice el hueco y la
+  próxima sesión vuelve a intentar conectar desde el principio, que es donde quedó.
 - **Si el hueco es de la herramienta** —no entra con un botón, o no se pudo leer— y los socios usan
   una organización de Claude, **se ofrece una vez la página de Claude como Núcleo**
   (`conectar-la-fuente-de-verdad.md`, «En modo equipo, si el equipo no quiere sumar una
@@ -187,7 +190,10 @@ respuesta del paso 0, y se sigue el método normal. Eso lo decide ella, no el si
 ## Nadie escribe lo de otro
 
 **Antes de escribir una fila del Núcleo, se lee quién es su dueño.** Si no es este socio, no se
-escribe: se le deja la propuesta al dueño de esa fila, donde la vea. Vale para las áreas, para los
+escribe: se le deja la propuesta al dueño de esa fila. Como cada socio solo escribe lo suyo, la
+propuesta va en su propia fila de área, en una lista `propuestas` (cada una con `para`, el área o el
+dueño a quien va, `que`, `escrito_por` y `fecha`); la revisión de dependencias
+de cada semana (*Cómo se opera*) es la que las encuentra y se las cuenta a su dueño. Vale para las áreas, para los
 procesos y para todo lo que es del dueño del negocio.
 
 **Una dependencia entre áreas se marca desde la propia.** Si ventas depende de producción, lo escribe
@@ -213,7 +219,8 @@ rastro está en el Núcleo y no en el disco:
 | procesos de su área con la línea base congelada | **su hoja de ruta y su primer objetivo** |
 | `estado/goals.json` | ya no es reconstruir: es **operar** |
 
-Decile en una línea dónde había quedado, igual que siempre.
+Decile en una línea dónde había quedado, igual que siempre. **En Cowork**, en vez de mirar archivos se
+lee el `paso` de su fila de Socios: ver *En Cowork*.
 
 ## Cómo se opera
 
@@ -223,17 +230,109 @@ Lo mismo que el método dice para operar, con tres diferencias:
    en modo equipo*.
 2. **Lo del negocio se lee del Núcleo y no se escribe**, salvo que quien opera sea el dueño.
 3. **Una vez por semana, mirá las dependencias que tocan a su área**: procesos de otras áreas que
-   dicen depender de la suya o impactarla. Si hay alguna nueva, se la contás en una línea. Es lo que
+   dicen depender de la suya o impactarla, y las `propuestas` de otras áreas que van para él. Si hay alguna nueva, se la contás en una línea. Es lo que
    hace que el equipo vea cómo se cruzan las áreas sin juntarse a contárselo.
+
+## En Cowork
+
+**Cowork es la app de Claude** (de escritorio o web) donde se trabaja por proyectos y sin terminal.
+Un equipo puede hacer todo el modo equipo ahí, sin que nadie abra una terminal. Cambia una sola cosa
+de fondo, y de ella salen todas las demás: **en Cowork, lo que una sesión guarda en su carpeta no
+sobrevive a la sesión.** Si el rastro quedara en `~/.claude/eteros/`, la próxima vez la persona
+arrancaría de cero, que es justo lo que la tabla de modo vino a impedir.
+
+### Cómo saber dónde corrés
+
+- **Claude Code:** arrancaste desde una terminal, en una carpeta de la persona.
+- **Cowork:** estás adentro de un proyecto de la app de Claude. Tu carpeta de trabajo está debajo de
+  `~/mnt/`, que es donde Cowork monta las carpetas, o directamente no tenés terminal.
+
+Si con eso no alcanza, se pregunta una vez: *"¿Me estás usando en la app de Claude o en la
+terminal?"*. No se adivina.
+
+**Lo primero en Cowork es el link del Núcleo**, porque sin él no hay fila que mirar. Si el proyecto
+tiene las instrucciones de `plantillas/proyecto-del-area.md`, el link está ahí. Si no, es la pregunta
+con la que se conecta el Núcleo (*Cómo se instala*): *"¿Dónde mira el equipo cómo va el negocio?"*.
+La pregunta de si trabaja en más de una computadora no se hace: en Cowork no cambia nada.
+
+**Una persona sola, sin equipo, en Cowork, todavía no está resuelta:** sin Núcleo no hay dónde
+guardar el rastro. Se lo decís en una línea y le ofrecés Claude Code. No se arranca una instalación
+que se va a borrar al cerrar la ventana.
+
+### Qué cambia en Cowork
+
+**Nada se escribe en la carpeta de la sesión.** Ni `equipo.md`, ni `estado/`, ni la copia de los
+frenos. Lo que en Claude Code vive en esos archivos, en Cowork vive en dos lugares:
+
+| Lo que en Claude Code está en | En Cowork está en |
+|---|---|
+| `equipo.md`: dónde está el Núcleo y de qué área es | las **instrucciones del proyecto del área** (abajo) |
+| `equipo.md`: quién es, su rol, si es el dueño, cómo quedó la conexión | **su fila de Socios**: `entorno: cowork`, `area`, `rol`, `es_dueno`, `conexion`, `conexion_comprobada` y `conexion_motivo`, con los mismos valores que en `plantillas/equipo.md` |
+| `estado/version.json` | **su fila de Socios**, en `estado`: `paso`, `actualizado`, `version`, y los dos del aviso de versión nueva, `chequeada_el` y `avisada` |
+| `estado/goals.json` | **la fila de su área**: sus objetivos en `objetivos` y sus rutinas en `rutinas`. Que la instalación cerró lo dice `paso: operar` |
+| `README.md`, al cerrar | **no se escribe.** Lo que dice el README lo dice el Núcleo |
+| `frenos.md`, la copia de trabajo | **no hay copia.** Se leen del Núcleo al arrancar cada sesión, y su fila guarda `frenos_confirmados_el` |
+
+**Su fila se encuentra por su cuenta.** En la página de Claude es la que lleva su id; si la
+herramienta no sabe quién es, se pregunta el nombre una vez y se busca en Socios.
+
+### El rastro, a cada paso
+
+**Cada vez que cierra un paso, se escribe en su fila el paso que sigue, con la fecha, antes de
+seguir.** Es lo que hace que la próxima sesión no arranque de cero: si cerró la ventana en el medio,
+el último paso escrito es el que vale. La fila se crea al conectar el Núcleo, y los valores de `paso`
+van en este orden: `area` (decir su área, su rol y sus proyectos), `frenos` (confirmarlos),
+`auditoria`, `procesos`, `hoja_de_ruta` (y su primer objetivo) y `operar`.
+
+**En Cowork manda `paso`.** La tabla de *Cómo se retoma* deduce el paso mirando qué existe; acá no
+hace falta deducir, porque está escrito. Si `paso` ya pasó los frenos y falta `frenos_confirmados_el`,
+se le leen los frenos, y con su OK se anota la fecha: no se rehace el paso.
+
+**En el paso 8, en Cowork**, la primera revisión mira su fila de Socios en lugar de `equipo.md`, y
+`operar` se escribe recién cuando las revisiones pasan.
+
+**La regla de la tabla de modo es la misma; cambia dónde se mira.** En Cowork, la carpeta de la tabla
+es su fila de Socios: si no tiene fila, se instala; si tiene fila y `paso` no es `operar`, se
+reconstruye desde el paso que dice; con `operar`, se opera. Se lo decís en una línea, igual que
+siempre.
+
+### Los frenos, sin copia
+
+**Sin carpeta no hay copia de trabajo, así que si el Núcleo no responde, no se hace nada que pueda
+tocar un freno.** Se para, se dice en una línea y se sigue con lo que no toca ninguno. Es la versión
+de *se frena por la suma* cuando no se puede leer la lista: ante la duda, se frena.
+
+### El proyecto del área
+
+**Cada área tiene un proyecto compartido en Cowork**, y sus instrucciones son el puntero que en
+Claude Code hacía `equipo.md`. Si el área de este socio todavía no tiene proyecto, apenas confirma su
+área le das el texto de `plantillas/proyecto-del-area.md` —lo que está debajo de la raya, completo y
+con los datos de este equipo— para que cree el proyecto y lo pegue en sus instrucciones. Es una
+excepción a *la parte técnica la hacés vos*, y se dice por qué: Claude no puede escribir las
+instrucciones de un proyecto. La instalación sigue en la misma conversación. El dueño del área
+comparte el proyecto con los socios que trabajan en ella.
+
+### Las rutinas, en Cowork
+
+**Una rutina de Cowork es una tarea programada**, y su instrucción es el loop de
+`plantillas/loop.md`, completo, con su `si_no_corre`. Dos reglas más:
+
+- **Sin carpeta.** Una tarea programada con carpeta corre solo con la computadora prendida y la app
+  abierta; sin carpeta corre en la nube. Lo que necesita lo lee del Núcleo.
+- **Al terminar, anota en la fila de su área la fecha de su última corrida.** Al arrancar cada
+  sesión, si alguna rutina del área tiene la última corrida más vieja que su cadencia, se dice en una
+  línea. Es el *quién se entera* de una rutina que se apagó.
 
 ## Cómo le llega el sistema a cada socio
 
 **Si el equipo usa una organización de Claude**, quien la administra puede subir los skills del
-método una sola vez, en la configuración de la organización, y le aparecen a cada socio que inicia
-sesión con su cuenta. Nadie instala nada. Si no, cada uno lo instala con la misma frase de siempre.
-**Lo que se instala es el método; el negocio no viaja con él:** está en el Núcleo.
+método una sola vez, en la configuración de la organización. La ayuda de Claude dice que les aparecen
+a todos en Claude Code; que aparezcan en Cowork se comprueba en el primer encuentro. Si no aparecen,
+cada socio sube el `.zip` del método una vez, en su cuenta. Si no hay organización, cada uno lo
+instala con la misma frase de siempre. **Lo que se instala es el método; el negocio no viaja con él:**
+está en el Núcleo.
 
-**Dónde trabaja cada uno, mientras los espacios compartidos de Claude no corran el sistema:** la
-instalación, la auditoría y los objetivos, en Claude Code, que es donde corre este método. El trabajo
-de todos los días de un área puede ir en un proyecto compartido del equipo, con instrucciones que
-apunten al Núcleo. El proyecto es para trabajar; el Núcleo, para saber cómo va.
+**Dónde trabaja cada uno:** en el proyecto compartido de su área, en Cowork, o en Claude Code si
+prefiere la terminal. Las dos formas leen y escriben el mismo Núcleo. El proyecto es para trabajar; el
+Núcleo, para saber cómo va. Lo que tiene que hacer un socio el primer día está en
+`referencias/guia-del-socio.md`.

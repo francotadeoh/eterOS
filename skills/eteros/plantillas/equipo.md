@@ -15,6 +15,9 @@ actualizado: AAAA-MM-DD
 
 # Este socio, en el equipo
 
+> **En Cowork este archivo no se escribe**: lo mismo va a la fila de Socios del Núcleo y a las
+> instrucciones del proyecto del área. Ver `referencias/modo-equipo.md`, «En Cowork».
+>
 > **Punteros, no datos.** Este archivo dice dónde está el negocio y quién es esta persona adentro de
 > él. El negocio, los frenos, los objetivos del año, la auditoría de su área y sus procesos **viven en
 > el Núcleo**, no acá. Ver `referencias/modo-equipo.md`.

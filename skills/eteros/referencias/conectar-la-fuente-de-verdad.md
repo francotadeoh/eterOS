@@ -289,11 +289,14 @@ Se arma así, y lo hace el sistema, no la persona:
 2. **El dueño la comparte con la organización, con permiso para aportar** (no solo para ver), desde
    el botón de compartir de la página. **Es el único paso que hace una persona**, y se declara antes,
    igual que el alta de una cuenta: sin eso, los demás la ven pero no pueden publicar su área.
+   **Nunca se publica para cualquiera con el link**: el Núcleo se comparte con la organización o con
+   personas con nombre, y quien no está en esa lista no lo ve ni lo cambia. Ninguna regla deja
+   escribir a quien solo puede ver.
 3. **Cada socio se conecta pasándole al sistema el link de la página.** Se comprueba igual que
    cualquier otra: leyendo el negocio y diciéndolo.
 
 **Cómo se saca lo que hay adentro:** el sistema lo baja como archivo cuando se lo piden, tabla por
-tabla. Que se pueda sacar es parte de la regla: un Núcleo del que no se pueden llevar los datos es una
+tabla, junto con con quién está compartida y sus reglas. Que se pueda sacar es parte de la regla: un Núcleo del que no se pueden llevar los datos es una
 dependencia nueva, y el sistema vino a sacar dependencias.
 
 **Los límites, dichos antes:** solo sirve si todos los socios están en la misma organización de

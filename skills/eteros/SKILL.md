@@ -21,6 +21,10 @@ orden:
 | existe la carpeta pero **falta** `estado/goals.json` | **RECONSTRUIR** |
 | existe `estado/goals.json` | **OPERAR** |
 
+**Si corrés en Cowork, la carpeta de esta tabla no sobrevive a la sesión.** Antes de mirarla, leé
+`referencias/modo-equipo.md`, sección «En Cowork»: dice cómo saber dónde corrés y dónde se mira en
+vez de la carpeta. La regla de la tabla no cambia.
+
 **El disparador es `estado/goals.json` y no `negocio.md` a propósito.** `negocio.md` lo escribís al
 final del **paso 1**, cuando faltan siete: si fuera él el que abre OPERAR, el que contestó las siete
 preguntas y cerró la ventana vuelve a la semana y el sistema lo trata como instalado —lo manda a leer
@@ -104,8 +108,8 @@ forma:
 
 **Regla:** no se pregunta lo que ya está escrito en algún lado.
 
-**Si existe `equipo.md`, la instalación es de un socio de un equipo y el rastro no está en esta
-carpeta: está en el Núcleo.** Leé `referencias/modo-equipo.md`, sección «Cómo se retoma», y seguí desde
+**Si existe `equipo.md`, o si corrés en Cowork, la instalación es de un socio de un equipo y el
+rastro no está en esta carpeta: está en el Núcleo.** Leé `referencias/modo-equipo.md`, sección «Cómo se retoma», y seguí desde
 ahí. La lista de abajo no aplica: busca en el disco archivos que en modo equipo no se escriben nunca.
 
 **Si existe `hoja-de-ruta.md` con `camino: emprender`, mirá primero su `fase` en
@@ -325,7 +329,8 @@ lo necesitaba.
 `referencias/tu-semana.md`: no hay negocio que auditar todavía. Lo que sigue es para Empresarios.
 
 **En modo equipo, la auditoría es del área de este socio**, y el resultado va a su fila del Núcleo con
-él como dueño, no a `diagnostico.md`. Ver `referencias/modo-equipo.md`.
+él como dueño, no a `diagnostico.md`. Como el Núcleo ya está conectado, la línea de cierre no dice que
+sigue el paso 3: dice que siguen los procesos de su área. Ver `referencias/modo-equipo.md`.
 
 **Activá `auditor-de-procesos-pyme` acá.** Es el skill que hace este paso; no lo reemplaces por tu
 propio criterio. **Pero no lo largues desde el principio: pasale lo que acabás de escribir en
@@ -743,8 +748,9 @@ lo primero que te dice es que algo se rompió, arrancar por los objetivos del a�
 antes de hablar de lo que vino a resolver, y para el turno veinte ya se fue. Atendé lo roto, y los
 chequeos de una sola vez que siguen quedan para cuando eso esté encaminado.
 
-**Si existe `equipo.md`, es un socio de un equipo:** donde abajo dice `negocio.md`, se lee `equipo.md`,
-y lo del negocio se lee del Núcleo. Las tres diferencias de operar en equipo están en
+**Si existe `equipo.md`, o si corrés en Cowork con fila en el Núcleo, es un socio de un equipo:**
+donde abajo dice `negocio.md`, se lee `equipo.md` (en Cowork, su fila de Socios), y lo del negocio se
+lee del Núcleo. Las tres diferencias de operar en equipo están en
 `referencias/modo-equipo.md`, «Cómo se opera», y la comparación de frenos de abajo se hace contra el
 Núcleo, como dice ahí.
 

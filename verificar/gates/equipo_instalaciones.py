@@ -66,8 +66,8 @@ PROHIBIDOS_EN_DISCO = (
     "negocio.md", "diagnostico.md", "objetivos-del-negocio.md", "linea-base.md", "procesos",
 )
 CAMPOS_EQUIPO = ("instalacion", "nucleo", "conexion", "socio", "area", "rol")
-# Dónde quedó una instalación, con los nombres de «Cómo se retoma» en modo-equipo.md.
-PASOS_COWORK = ("conectar", "area", "auditoria", "procesos", "hoja_de_ruta", "operar")
+# El paso que sigue de una instalación en Cowork, con los nombres de «En Cowork» en modo-equipo.md.
+PASOS_COWORK = ("area", "frenos", "auditoria", "procesos", "hoja_de_ruta", "operar")
 COMPARTIDO_OK = ("privado", "personas", "organizacion")
 NIVELES = ("view", "interact", "admin", "owner", "self")
 
