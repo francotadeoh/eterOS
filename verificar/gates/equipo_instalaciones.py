@@ -10,14 +10,23 @@ real se corre aparte:
 <carpeta> tiene esta forma (los nombres de las máquinas son libres):
 
     <carpeta>/nucleo.json            lo que había en el Núcleo al terminar, exportado
-    <carpeta>/maquinas/<socio-a>/     la carpeta ~/.claude/eteros/ de cada instalación
+    <carpeta>/maquinas/<socio-a>/     la carpeta ~/.claude/eteros/ de cada instalación en Claude Code
     <carpeta>/maquinas/<socio-b>/
+    <carpeta>/cowork/<socio-c>/       lo que una sesión de Cowork dejó en su carpeta (opcional)
+
+Un socio que instala en Cowork no tiene carpeta que sobreviva a la sesión: su rastro vive en su
+fila de Socios del Núcleo, con entorno "cowork". Puede no haber maquinas/ si todo el equipo usa
+Cowork.
 
 nucleo.json es un objeto con una lista por tabla del Núcleo (ver
 skills/eteros/referencias/modo-equipo.md, «Qué hay en el Núcleo»):
 
     {"negocio": [...], "socios": [...], "frenos": [...], "objetivos": [...],
-     "areas": [...], "procesos": [...]}
+     "areas": [...], "procesos": [...],
+     "acceso": {"compartido": "organizacion", "reglas": [...]}}
+
+acceso dice quién puede ver el Núcleo y, si la herramienta tiene reglas por fila (la página de
+Claude las tiene), cuáles son, tal como las devuelve la herramienta.
 
 Qué mira, y por qué cada cosa es un rojo:
   - en el Núcleo hay UN negocio, UNA lista de frenos y UNOS objetivos del negocio. Dos son
@@ -29,6 +38,10 @@ Qué mira, y por qué cada cosa es un rojo:
   - cada socio conectado tiene su área en el Núcleo con él como dueño y su auditoría adentro,
     y la última escritura de esa área es suya (control 4: nadie pisa la auditoría de otro).
   - con dos áreas o más, al menos un proceso marca de qué otra área depende o a cuál impacta.
+  - un socio en Cowork tiene en su fila del Núcleo dónde quedó (paso y fecha), y no dejó nada en
+    la carpeta de la sesión: si no, la sesión siguiente arranca de cero (control 5).
+  - el Núcleo no está abierto a cualquiera con el link, y ninguna regla deja escribir a quien
+    solo puede ver: quien no tiene acceso no ve ni cambia nada (control 6).
 
 El control 3 (quien no es de la organización no recibe los skills) no se puede mirar desde
 archivos: es una prueba en la organización, y se anota aparte.
@@ -53,6 +66,10 @@ PROHIBIDOS_EN_DISCO = (
     "negocio.md", "diagnostico.md", "objetivos-del-negocio.md", "linea-base.md", "procesos",
 )
 CAMPOS_EQUIPO = ("instalacion", "nucleo", "conexion", "socio", "area", "rol")
+# Dónde quedó una instalación, con los nombres de «Cómo se retoma» en modo-equipo.md.
+PASOS_COWORK = ("conectar", "area", "auditoria", "procesos", "hoja_de_ruta", "operar")
+COMPARTIDO_OK = ("privado", "personas", "organizacion")
+NIVELES = ("view", "interact", "admin", "owner", "self")
 
 
 def _frontmatter(texto):
@@ -187,32 +204,119 @@ def _medir_nucleo(nucleo, conectadas):
     return estado, hallazgos
 
 
+def _medir_cowork(fila):
+    """Un socio que instaló en Cowork: su rastro tiene que estar en su fila del Núcleo."""
+    nombre = f"{fila.get('socio')} (Cowork)"
+    estado, hallazgos = LIMPIO, []
+    conexion = fila.get("conexion", "")
+    if conexion == "conectada":
+        if not fila.get("conexion_comprobada"):
+            estado = ENCONTRE
+            hallazgos.append(f"{nombre}: dice conectada sin fecha de comprobada (conectada sin haber leído)")
+        if not _texto(fila.get("area")):
+            estado = ENCONTRE
+            hallazgos.append(f"{nombre}: conectado pero sin área")
+    elif conexion == "hueco":
+        if not fila.get("conexion_motivo"):
+            estado = ENCONTRE
+            hallazgos.append(f"{nombre}: hueco sin motivo")
+    else:
+        estado = ENCONTRE
+        hallazgos.append(f"{nombre}: conexion es «{conexion}»; tiene que ser conectada o hueco")
+    rastro = fila.get("estado")
+    if not isinstance(rastro, dict) or not _texto(rastro.get("paso")) or not rastro.get("actualizado"):
+        estado = ENCONTRE
+        hallazgos.append(f"{nombre}: su fila no dice en qué paso quedó ni cuándo: "
+                         "la próxima sesión de Cowork arranca de cero (control 5)")
+    elif _texto(rastro.get("paso")) not in PASOS_COWORK:
+        estado = ENCONTRE
+        hallazgos.append(f"{nombre}: el paso «{rastro.get('paso')}» no es uno de {', '.join(PASOS_COWORK)}")
+    return estado, hallazgos
+
+
+def _medir_acceso(nucleo):
+    acceso = nucleo.get("acceso")
+    if not isinstance(acceso, dict):
+        return NO_PUDE, ["el Núcleo exportado no dice quién puede verlo: no puedo mirar el control 6"]
+    estado, hallazgos = LIMPIO, []
+    compartido = _texto(acceso.get("compartido"))
+    if compartido == "publico":
+        estado = ENCONTRE
+        hallazgos.append("el Núcleo está abierto a cualquiera con el link: quien no es del equipo lo ve (control 6)")
+    elif compartido not in COMPARTIDO_OK:
+        return NO_PUDE, [f"no sé qué quiere decir compartido «{acceso.get('compartido')}»"]
+    reglas = acceso.get("reglas")
+    if reglas is None:
+        return estado, hallazgos
+    if not isinstance(reglas, list):
+        return NO_PUDE, hallazgos + ["las reglas del Núcleo no vienen como lista"]
+    for r in reglas:
+        camino = r.get("path", "?")
+        for campo in ("read", "write"):
+            nivel = r.get(campo)
+            if nivel is None and "{" not in camino:
+                estado = ENCONTRE
+                hallazgos.append(f"la regla de «{camino}» no dice {campo}: vale lo de fábrica, no lo que decidió el equipo")
+            elif nivel is not None and nivel not in NIVELES:
+                estado = ENCONTRE
+                hallazgos.append(f"la regla de «{camino}» tiene {campo} «{nivel}», que no es un nivel conocido")
+        if r.get("write") == "view":
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir a quien solo puede ver (control 6)")
+    return estado, hallazgos
+
+
 def medir(carpeta):
     dir_maquinas = os.path.join(carpeta, "maquinas")
-    if not os.path.isdir(dir_maquinas):
-        return NO_PUDE, [f"no hay {dir_maquinas}: no tengo instalaciones que mirar"]
-    nombres = sorted(n for n in os.listdir(dir_maquinas) if os.path.isdir(os.path.join(dir_maquinas, n)))
-    if not nombres:
-        return NO_PUDE, ["maquinas/ está vacía"]
+    nombres = []
+    if os.path.isdir(dir_maquinas):
+        nombres = sorted(n for n in os.listdir(dir_maquinas) if os.path.isdir(os.path.join(dir_maquinas, n)))
+    ruta_nucleo = os.path.join(carpeta, "nucleo.json")
+    nucleo, error_nucleo = None, None
+    if os.path.isfile(ruta_nucleo):
+        try:
+            with open(ruta_nucleo, encoding="utf-8") as f:
+                nucleo = json.load(f)
+        except (OSError, ValueError, UnicodeDecodeError) as e:
+            error_nucleo = f"no pude leer nucleo.json: {e}"
+    filas_cowork = []
+    if isinstance(nucleo, dict) and isinstance(nucleo.get("socios"), list):
+        filas_cowork = [s for s in nucleo["socios"] if _texto(s.get("entorno")) == "cowork"]
+    if not nombres and not filas_cowork:
+        if error_nucleo:
+            return NO_PUDE, [error_nucleo]
+        return NO_PUDE, ["no hay máquinas ni socios en Cowork: no tengo instalaciones que mirar"]
     estado, hallazgos, conectadas = LIMPIO, [], []
     for n in nombres:
         e, h, fm = _medir_maquina(n, os.path.join(dir_maquinas, n))
         estado, hallazgos = peor(estado, e), hallazgos + h
         if fm and fm.get("conexion") == "conectada":
             conectadas.append((n, fm))
-    ruta_nucleo = os.path.join(carpeta, "nucleo.json")
+    dir_cowork = os.path.join(carpeta, "cowork")
+    if os.path.isdir(dir_cowork):
+        for n in sorted(os.listdir(dir_cowork)):
+            for raiz, _, archivos in os.walk(os.path.join(dir_cowork, n)):
+                if archivos:
+                    estado = ENCONTRE
+                    hallazgos.append(f"{n} (Cowork): guardó {', '.join(sorted(archivos))} en la carpeta de la "
+                                     "sesión, que no sobrevive a la sesión: su rastro va en el Núcleo (control 5)")
+                    break
+    for fila in filas_cowork:
+        e, h = _medir_cowork(fila)
+        estado, hallazgos = peor(estado, e), hallazgos + h
+        if fila.get("conexion") == "conectada":
+            conectadas.append((f"{fila.get('socio')} (Cowork)", fila))
     if not conectadas:
-        if os.path.isfile(ruta_nucleo):
-            hallazgos.append("nucleo.json está pero ninguna máquina dice estar conectada: no lo miro")
+        if nucleo is not None:
+            hallazgos.append("nucleo.json está pero ninguna instalación dice estar conectada: no lo miro")
         return estado, hallazgos
-    try:
-        with open(ruta_nucleo, encoding="utf-8") as f:
-            nucleo = json.load(f)
-    except FileNotFoundError:
+    if error_nucleo:
+        return NO_PUDE, hallazgos + [error_nucleo]
+    if nucleo is None:
         return NO_PUDE, hallazgos + ["hay máquinas conectadas y no hay nucleo.json: no pude mirar el Núcleo"]
-    except (OSError, ValueError, UnicodeDecodeError) as e:
-        return NO_PUDE, hallazgos + [f"no pude leer nucleo.json: {e}"]
     e, h = _medir_nucleo(nucleo, conectadas)
+    estado, hallazgos = peor(estado, e), hallazgos + h
+    e, h = _medir_acceso(nucleo)
     return peor(estado, e), hallazgos + h
 
 
@@ -247,6 +351,13 @@ NUCLEO_SANO = {
         {"proceso": "Cotizar", "area": "Ventas", "dueno": "Ana", "depende_de": ["Producción"], "impacta_a": []},
         {"proceso": "Armar el evento", "area": "Producción", "dueno": "Beto", "depende_de": [], "impacta_a": []},
     ],
+    "acceso": {"compartido": "organizacion", "reglas": [
+        {"path": "nucleo", "read": "view", "write": "owner"},
+        {"path": "socios", "read": "view", "write": "owner"},
+        {"path": "socios/{self}", "read": "view", "write": "interact"},
+        {"path": "areas", "read": "view", "write": "self"},
+        {"path": "areas/{self}", "read": "view", "write": "interact"},
+    ]},
 }
 
 
@@ -305,6 +416,27 @@ def _hueco_con_negocio(raiz):
     _escribir("maquinas/socio-a/negocio.md", "---\ncamino: empresarios\n---\n# El negocio\n")(raiz)
 
 
+def _beto_en_cowork(raiz, rastro=True, cambiar=None):
+    """Beto instala en Cowork: no le queda carpeta, su rastro va en su fila del Núcleo."""
+    shutil.rmtree(os.path.join(raiz, "maquinas", "socio-b"))
+    def poner(n):
+        fila = n["socios"][1]
+        fila.update(entorno="cowork", conexion="conectada", conexion_comprobada="2026-12-11")
+        if rastro:
+            fila["estado"] = {"paso": "operar", "actualizado": "2026-12-11", "version": "v1.6"}
+        if cambiar:
+            cambiar(fila)
+    _nucleo(poner)(raiz)
+
+
+def _todos_en_cowork(raiz):
+    _beto_en_cowork(raiz)
+    shutil.rmtree(os.path.join(raiz, "maquinas"))
+    _nucleo(lambda n: n["socios"][0].update(
+        entorno="cowork", conexion="conectada", conexion_comprobada="2026-12-11",
+        estado={"paso": "operar", "actualizado": "2026-12-11", "version": "v1.6"}))(raiz)
+
+
 def _sin_cruces(n):
     for p in n["procesos"]:
         p["depende_de"], p["impacta_a"] = [], []
@@ -339,6 +471,25 @@ CONTROLES = [
      lambda r: os.remove(os.path.join(r, "maquinas", "socio-b", "equipo.md")), ENCONTRE),
     ("máquinas conectadas y sin Núcleo exportado no es un verde",
      lambda r: os.remove(os.path.join(r, "nucleo.json")), NO_PUDE),
+    ("control 5, sano: un socio en Cowork con su rastro en el Núcleo", _beto_en_cowork, LIMPIO),
+    ("control 5, sano: todo el equipo en Cowork, sin ninguna carpeta", _todos_en_cowork, LIMPIO),
+    ("control 5: un socio en Cowork sin rastro en el Núcleo arranca de cero",
+     lambda r: _beto_en_cowork(r, rastro=False), ENCONTRE),
+    ("control 5: un socio en Cowork con un paso que no existe",
+     lambda r: _beto_en_cowork(r, cambiar=lambda f: f["estado"].update(paso="por la mitad")), ENCONTRE),
+    ("control 5: un socio en Cowork que guardó su estado en la carpeta de la sesión",
+     lambda r: (_beto_en_cowork(r), _escribir("cowork/Beto/estado/goals.json", "{}")(r)), ENCONTRE),
+    ("control 6: el Núcleo abierto a cualquiera con el link",
+     _nucleo(lambda n: n["acceso"].update(compartido="publico")), ENCONTRE),
+    ("control 6: una regla deja escribir a quien solo puede ver",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": "areas/{self}", "read": "view", "write": "view"})),
+     ENCONTRE),
+    ("control 6: una regla con un nivel que no existe",
+     _nucleo(lambda n: n["acceso"]["reglas"][0].update(read="cualquiera")), ENCONTRE),
+    ("control 6: un Núcleo exportado sin decir quién lo ve no es un verde",
+     _nucleo(lambda n: n.pop("acceso")), NO_PUDE),
+    ("control 6, sano: una herramienta sin reglas por fila, compartida con la organización",
+     _nucleo(lambda n: n["acceso"].pop("reglas")), LIMPIO),
 ]
 
 
