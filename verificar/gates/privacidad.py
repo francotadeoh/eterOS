@@ -7,7 +7,7 @@ Mira cada archivo publicado (git ls-files) y marca:
     un link de WhatsApp (wa.me/<número>, ?phone=<número>)
   - un mail que no sea de un dominio de ejemplo (example.com, example.org, example.test)
   - algo con forma de clave: Notion (ntn_, secret_), GitHub (ghp_, github_pat_), Anthropic (sk-ant-),
-    Meta (EAA...), Slack (xoxb-, xoxp-), AWS (AKIA...)
+    Meta (EAA...), Slack (xoxb-, xoxp-), AWS (AKIA...), OpenAI (sk-proj-, sk-), Google (AIza...)
 
 No dice de quién es el dato ni lo copia entero: da archivo, línea y tipo. Un falso positivo se
 resuelve reescribiendo el ejemplo con la forma inventada (+5491100000000, @example.test).
@@ -25,7 +25,8 @@ MAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 DOMINIOS_DE_EJEMPLO = {"example.com", "example.org", "example.net", "example.test"}
 CLAVE = re.compile(
     r"(ntn_[A-Za-z0-9]{20,}|secret_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
-    r"|sk-ant-[A-Za-z0-9_-]{20,}|EAA[A-Za-z0-9]{30,}|xox[bp]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16})"
+    r"|sk-ant-[A-Za-z0-9_-]{20,}|EAA[A-Za-z0-9]{30,}|xox[bp]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16}"
+    r"|(?<![A-Za-z0-9_-])sk-(?:proj-)?[A-Za-z0-9_-]{20,}|(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-]))"
 )
 # Números inventados que se usan a propósito en los ejemplos (forma, no persona).
 INVENTADOS = re.compile(r"^\+?54\s?9?\s?11\s?0000\s?0{4}\d*$|^\+?549?22100000\d{2}$")
@@ -83,6 +84,16 @@ CONTROLES = [
      ENCONTRE),
     ("un link de wa.me con el número inventado no cuenta",
      reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. https://wa.me/5491100000000"), LIMPIO),
+    ("una clave de OpenAI con sk-proj-",
+     reemplazar("AGENTS.md", "2 pasos.", "2 pasos. sk-" + "proj-" + "a1B2c3D4e5" * 3), ENCONTRE),
+    ("una clave de OpenAI con sk- a secas",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. OPENAI_API_KEY=sk-" + "Z9y8X7w6V5" * 4), ENCONTRE),
+    ("una clave de Google con AIza",
+     reemplazar("skills/eteros/SKILL.md", "Skill de ejemplo", "Skill de ejemplo. key=AI" + "za" + "Sy" + "A1b2C3d4E5" * 3 + "f6g"),
+     ENCONTRE),
+    ("una palabra con sk- adentro o un sk- corto no son claves",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. risk-assessment-checklist-template sk-corta AIzaCorta"),
+     LIMPIO),
     ("un mail de ejemplo no cuenta",
      reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. persona@example.test"), LIMPIO),
     ("un número inventado de ejemplo no cuenta",
