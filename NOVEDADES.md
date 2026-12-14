@@ -27,7 +27,7 @@ compartido, y si cerrás la ventana en el medio, la próxima vez sigue desde don
 
 ---
 
-## v1.5 — diciembre 2026
+## v1.5 — noviembre 2026
 
 **Si usás Claude en varios frentes, las decisiones ya no se pierden entre uno y otro.** Un mapa de
 proyectos y una bitácora compartida: lo que decidís en ventas le llega a contenido sin contarlo dos
