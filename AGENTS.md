@@ -115,7 +115,7 @@ _build/control-negativo-verificar.sh
 | `skills/auditor-de-procesos-pyme/` | el paso 2. Lo activa el método |
 | `skills/sistematizador-de-procesos/`<br>`skills/arquitecto-de-informacion/`<br>`skills/orquestador-de-skills/` | corren **después** del cierre. Ojo con el freno 3 |
 | `verificar/verificar.sh` | **la verificación pública.** Corre `verificar/gates/*.py` y devuelve un estado |
-| `verificar/gates/` | los gates públicos (`referencias`, `formato`, `contradicciones`) y `_comun.py`, lo que comparten |
+| `verificar/gates/` | los gates públicos (`referencias`, `formato`, `contradicciones`, `privacidad`, `equipo_instalaciones`) y `_comun.py`, lo que comparten |
 | `verificar/control-negativo-verificar.sh` | el control negativo del agregador público |
 | `verificar/gates/equipo_instalaciones.py` | el único gate público que mide **una instancia**: lo que les quedó a los socios de un equipo (carpeta con `nucleo.json`, `maquinas/` y, si alguno instaló en Cowork, `cowork/`). En el agregado corren solo sus controles |
 | `.github/workflows/verificar.yml` | corre los dos de arriba en cada PR y en cada push a `main` |
