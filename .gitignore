@@ -53,4 +53,13 @@
 # Lo que Python deja al correr los gates. Va al final para que pise los ! de arriba.
 __pycache__/
 *.pyc
-verificar/nombres-vetados.local
+# Claves, respaldos y huellas de nombres: ninguno se publica, aunque quede adentro de una carpeta
+# habilitada arriba (skills/, verificar/, .github/). El gate de privacidad igual los marca si alguien
+# los fuerza con git add -f.
+.env
+.env.*
+*.env
+!.env.example
+*.bak
+*~
+verificar/nombres-vetados*

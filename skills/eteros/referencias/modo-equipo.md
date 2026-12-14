@@ -361,3 +361,33 @@ está en el Núcleo.
 prefiere la terminal. Las dos formas leen y escriben el mismo Núcleo. El proyecto es para trabajar; el
 Núcleo, para saber cómo va. Lo que tiene que hacer un socio el primer día está en
 `referencias/guia-del-socio.md`.
+
+### Cómo se actualiza en Cowork
+
+**En Cowork la sesión no puede reemplazar el skill**: no hay `~/.claude/skills/` que tocar, porque el
+método lo subió alguien a la cuenta. Por eso *"actualizá eterOS"* en Cowork no reemplaza nada: dice
+quién sube qué, y después comprueba.
+
+**El aviso de versión nueva es el mismo**, una vez por día y una vez por versión, con `chequeada_el` y
+`avisada` en el `estado` de su fila de Socios en vez de `estado/version.json`. Cambia la línea, porque
+la sesión no puede instalar: *"Salió una versión nueva del sistema (v1.7). La sube quien administra la
+cuenta; cuando esté, decime «actualizá eterOS» y te cuento qué cambió."* Si la sesión no puede leer el
+`NOVEDADES.md` publicado, se calla, igual que en Claude Code.
+
+**Quién sube qué:**
+
+1. **Si el método lo subió la organización**, lo actualiza quien la administra: baja el `.zip` de la
+   versión nueva, armado desde la etiqueta de esa versión (nunca desde una rama), y **reemplaza** el
+   que estaba. Reemplazar, no sumar: dos copias del mismo skill en la cuenta y no se sabe cuál corre.
+   Antes de reemplazar, se guarda el `.zip` anterior: es la vuelta atrás.
+2. **Si lo subió cada socio**, cada uno hace lo mismo en su cuenta, con el mismo `.zip`. Mientras no
+   lo hagan todos, conviven dos versiones del método sobre un solo Núcleo: se dice en el Núcleo y se
+   cierra en el día.
+
+**Después, la sesión comprueba**: lee la línea *"Versión de este método"* del skill que tiene cargado.
+Si dice la nueva, anota `version` y `actualizado` en el `estado` de su fila, y le cuenta las novedades
+desde la que tenía, con las mismas reglas que en Claude Code. Si todavía dice la vieja, no anota nada
+y le dice en una línea que el `.zip` nuevo todavía no llegó a su cuenta.
+
+**El negocio no se toca**, igual que en Claude Code: una actualización no reescribe el Núcleo, ni los
+frenos, ni la fila del área. Lo único que se escribe es el `estado` de su fila.

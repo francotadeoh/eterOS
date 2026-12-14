@@ -41,7 +41,8 @@ _build/verificar.sh         # la privada: solo en la máquina del dueño del rep
 archivos que no están publicados, permisos del `.gitignore` para cosas que no existen), formato de
 los skills (frontmatter, `name` igual a la carpeta, `description` dentro del largo) y de
 `NOVEDADES.md` (incluida la versión: las dos líneas tienen que coincidir), privacidad (nada publicado
-trae un teléfono, un mail que no sea de ejemplo ni algo con forma de clave), y contradicciones entre archivos (un título que dice "las tres reglas" y enumera
+trae un teléfono, un mail que no sea de ejemplo, algo con forma de clave ni el nombre de una persona
+real, tampoco en el nombre de un archivo), y contradicciones entre archivos (un título que dice "las tres reglas" y enumera
 cuatro, un resumen que cambia el título de lo que resume, "recorre 8 pasos" contra los pasos que
 tiene el método). Corre en cada PR desde `.github/workflows/verificar.yml`: **un PR en rojo no se
 mergea.** Si clonaste desde GitHub, esta es la única que tenés, y alcanza para editar.
@@ -63,6 +64,16 @@ Pero los que miden el repo en la pública —`contradicciones`, `formato`, `priv
 están además en la lista `OBLIGATORIOS` de `verificar/verificar.sh`: si uno falta (borrado o
 renombrado con `_`) o declara `MIDE`, el estado es `2`. Un PR no apaga un gate en silencio; sacarlo
 de la lista es una línea que se ve en el diff.
+
+**Los nombres de personas reales se miden por huella, y las huellas no se publican.** Una huella
+(sha256 de 16 hex, el mismo esquema que francOS) de "nombre apellido" se adivina con un diccionario,
+así que en un repo público vale lo mismo que el nombre. Viven en dos lugares, y los dos solo suman:
+el secret `ETEROS_NOMBRES_VETADOS` del repo en GitHub (lo usa el workflow en cada PR) y, cuando
+corrés a mano, `verificar/nombres-vetados.local`, que el `.gitignore` deja afuera. Sin ninguno de los
+dos, el gate de privacidad no revisa nombres **y lo dice** en una nota: eso no es un verde de
+nombres. Para sumar uno, calculá su huella con `huella_nombre()` de `verificar/gates/privacidad.py`
+y agregala al secret o al archivo local; nunca al repo. Un archivo publicado que es solo una lista
+de huellas da rojo.
 
 **Un gate público nuevo** va en `verificar/gates/`, usa `_comun.py` y trae su lista de `CONTROLES`
 contra la instancia sana de ejemplo que arma `_comun.py`: el caso sano tiene que dar `0` y cada caso
@@ -232,6 +243,12 @@ que la instalada, y con el revert `main` vuelve a una más vieja, así que esas 
 con el error y sin aviso. La salida es sacar la versión siguiente con el arreglo (si salió la v1.4
 rota, la v1.5 la arregla), con su entrada en `NOVEDADES.md` que diga qué se corrigió: así el aviso
 salta y cada instalación se actualiza a la buena.
+
+**Un arreglo entra a `NOVEDADES.md` solo así**: una línea que empieza con **"Arreglamos:"** y dice,
+en palabras de quien usa el sistema, qué le andaba mal y ahora anda (*"Arreglamos: si cerrabas la
+ventana a mitad de la auditoría, a veces arrancaba de cero."*). Es la única excepción a "acá no
+entran arreglos": si la persona no notó el error, no va. Sin nombres de archivos ni de pasos
+internos, igual que el resto.
 
 ## Dos cosas de la letra
 

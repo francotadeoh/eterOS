@@ -7,6 +7,8 @@ Qué podés hacer ahora que antes no. La versión de arriba es la última.
 > contarlo hay que nombrar un archivo, una función o un paso interno, no va. La prueba es una sola:
 > **¿alguien que no sabe qué es un skill entiende qué gana?** Si no, se reescribe o se saca.
 > Tres a cinco líneas por versión. Una versión con quince ítems no la lee nadie.
+> **Única excepción:** un arreglo de algo que la persona notó va en una línea que empieza con
+> **"Arreglamos:"** y dice qué le andaba mal y ahora anda, en sus palabras. Si no lo notó, no va.
 
 ---
 

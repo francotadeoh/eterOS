@@ -46,17 +46,19 @@ def peor(a, b):
 def archivos_publicados(raiz):
     """Los archivos que ve quien clona el repo, no los que hay en el disco.
 
-    Con git, es `git ls-files`: un archivo que existe en tu máquina pero no pasa el whitelist
-    del .gitignore no existe para nadie más. Sin git (las instancias de ejemplo de los
+    Con git, es `git ls-files` más lo que todavía no agregaste pero el .gitignore deja pasar
+    (`--others --exclude-standard`): ese archivo entra con el próximo `git add .`, así que se mira
+    antes, no después. Un archivo que no pasa el whitelist del .gitignore no existe para nadie más.
+    Sin git (las instancias de ejemplo de los
     controles), es lo que hay en el disco, sin _build/ ni .git/.
     """
     if os.path.isdir(os.path.join(raiz, ".git")):
         try:
             salida = subprocess.run(
-                ["git", "-C", raiz, "ls-files", "-z"],
+                ["git", "-C", raiz, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
                 check=True, capture_output=True,
             ).stdout.decode("utf-8")
-            return sorted(p for p in salida.split("\0") if p)
+            return sorted(set(p for p in salida.split("\0") if p))
         except (OSError, subprocess.CalledProcessError, UnicodeDecodeError):
             return None
     rutas = []

@@ -6,7 +6,8 @@ Mira cuatro cosas, todas determinísticas:
      otra cantidad. Cuenta subtítulos numerados (`## 1 · ...`), ítems de lista de primer nivel
      (`1. ...`) o párrafos numerados en negrita (`**1 · ...**`). Si no enumera nada, no opina.
   2. Resúmenes contra su fuente. Si esa sección enumera títulos en negrita y linkea al archivo
-     que los desarrolla, los títulos tienen que ser los mismos, en el mismo orden.
+     que los desarrolla, los títulos tienen que ser los mismos, en el mismo orden. Una negrita que
+     sigue en la línea de abajo se junta; un ítem al que no se le puede leer el título da 2.
   3. Los pasos del método. "recorre N pasos" en README.md o AGENTS.md tiene que coincidir con
      los `## Paso n · ...` de skills/eteros/SKILL.md (el paso 0 no cuenta: es elegir profundidad).
   4. Numeración. Los subtítulos `## n · ...` y `## Paso n · ...` de un archivo van seguidos,
@@ -55,13 +56,23 @@ def _enumeracion(lineas, nivel):
     # Ítems de primer nivel antes del primer subtítulo: si hay subtítulos sin número, las listas de
     # adentro son de cada subsección, no de la sección.
     items, parrafos = [], []
-    for linea in lineas:
+    for k, linea in enumerate(lineas):
         if re.match(r"^#{1,6}\s", linea):
             break
         m = ITEM.match(linea)
         if m:
-            negrita = NEGRITA.match(m.group(2))
-            items.append((int(m.group(1)), negrita.group(1) if negrita else None))
+            texto = m.group(2)
+            # Una negrita que sigue en la línea de abajo (R5-H-05): se junta hasta que cierra, sin
+            # cruzar una línea vacía ni el ítem siguiente.
+            j = k + 1
+            while texto.startswith("**") and texto.count("**") < 2 and j < len(lineas):
+                sig = lineas[j]
+                if not sig.strip() or ITEM.match(sig) or re.match(r"^#{1,6}\s", sig):
+                    break
+                texto += " " + sig.strip()
+                j += 1
+            negrita = NEGRITA.match(texto)
+            items.append((int(m.group(1)), " ".join(negrita.group(1).split()) if negrita else None))
         if PARRAFO_NUMERADO.match(linea):
             parrafos.append((int(PARRAFO_NUMERADO.match(linea).group(1)), None))
     if items:
@@ -90,7 +101,7 @@ def medir(raiz):
     if not md:
         return NO_PUDE, ["no encontré ningún .md publicado: no hay qué mirar"]
 
-    estado, hallazgos = LIMPIO, []
+    estado, hallazgos, no_pude = LIMPIO, [], []
 
     def hallazgo(texto):
         nonlocal estado
@@ -118,7 +129,7 @@ def medir(raiz):
                     f"{ruta}:{i + 1} «{texto}» dice {declarado} y abajo enumera {len(enumerados)}"
                 )
                 continue
-            if forma != "items" or not all(t for _, t in enumerados):
+            if forma != "items":
                 continue
             for link in LINK_MD.findall("\n".join(cuerpo)):
                 fuente = os.path.normpath(os.path.join(os.path.dirname(ruta), link)).replace(os.sep, "/")
@@ -126,6 +137,15 @@ def medir(raiz):
                     continue  # el link roto lo reporta referencias.py
                 desarrollados = _subtitulos_numerados(lineas_de[fuente])
                 if not desarrollados:
+                    continue
+                sin_titulo = [n for n, t in enumerados if not t]
+                if sin_titulo:
+                    # Un resumen que linkea a su fuente y no se deja leer no es un resumen sano: es
+                    # uno que este gate no pudo comparar (R5-H-05). Antes se salteaba en silencio.
+                    no_pude.append(
+                        f"{ruta}:{i + 1} «{texto}» resume {fuente} y no le pude leer el título en negrita "
+                        f"a los ítems {sin_titulo}"
+                    )
                     continue
                 if len(desarrollados) != len(enumerados):
                     hallazgo(
@@ -189,6 +209,8 @@ def medir(raiz):
                 if falta not in caminos:
                     hallazgo(f"{REGLAS_NUCLEO}: las reglas no declaran «{falta}»: vale lo de fábrica")
 
+    if no_pude:
+        return NO_PUDE, hallazgos + no_pude
     return estado, hallazgos
 
 
@@ -234,6 +256,12 @@ CONTROLES = [
     ("el archivo dice tres y desarrolla dos",
      reemplazar("skills/eteros/referencias/las-tres-reglas.md", "\n## 3 · Un solo dueño por dato\n", "\n"),
      ENCONTRE),
+    ("una negrita del resumen partida en dos líneas, con el mismo título, no cuenta",
+     reemplazar("README.md", "3. **Un solo dueño por dato.**\n", "3. **Un solo dueño\n   por dato.**\n"), LIMPIO),
+    ("una negrita partida en dos líneas que cambia el título",
+     reemplazar("README.md", "3. **Un solo dueño por dato.**\n", "3. **Cada dato\n   con su copia.**\n"), ENCONTRE),
+    ("un ítem del resumen sin título en negrita no se saltea en silencio",
+     reemplazar("README.md", "3. **Un solo dueño por dato.**\n", "3. Un solo dueño por dato.\n"), NO_PUDE),
     ("el resumen cambia el título de una regla",
      reemplazar("README.md", "**Un solo dueño por dato.**", "**Cada dato con su copia.**"), ENCONTRE),
     ("AGENTS dice más pasos de los que tiene el método",

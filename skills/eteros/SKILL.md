@@ -91,9 +91,10 @@ anterior**.
    Si no la dice, o algo falló en el medio, volvé a poner el respaldo y decile que no se pudo
    actualizar y que su sistema quedó como estaba.
 
-**En Cowork o en modo equipo** el skill no vive en `~/.claude/skills/`: se actualiza como se
-instaló, siguiendo `referencias/modo-equipo.md`, y la versión se anota en la fila del socio en el
-Núcleo, no en `estado/version.json`.
+**En Cowork** el skill no vive en `~/.claude/skills/` y la sesión no lo puede reemplazar: lo sube
+quien administra la cuenta, y la sesión comprueba y anota la versión en la fila del socio en el
+Núcleo, no en `estado/version.json`. Es *Cómo se actualiza en Cowork*, en `referencias/modo-equipo.md`.
+**En modo equipo desde Claude Code** se actualiza como acá, y la versión va igual a la fila del socio.
 
 **Después de actualizar, contale qué hay de nuevo desde la suya, no solo lo último.** Leé
 `NOVEDADES.md` del repo y contale **todas las versiones más nuevas que la que tenía**, de la más nueva
@@ -108,7 +109,8 @@ tercera.
   adivines desde cuál venía.
 
 **Nada de arreglos, ajustes internos ni nombres de archivos**: si para contarlo tenés que nombrar una
-pieza del sistema, no se cuenta. Si `NOVEDADES.md` no se puede leer, decí que se actualizó y no
+pieza del sistema, no se cuenta. La excepción son las líneas que empiezan con *"Arreglamos:"*: esas
+sí se cuentan, porque son algo que a la persona le andaba mal. Si `NOVEDADES.md` no se puede leer, decí que se actualizó y no
 inventes las novedades.
 
 **Y dejá registrada la versión nueva** en `estado/version.json` —ver *La versión instalada*, más
@@ -809,6 +811,8 @@ quedan donde la persona ya escribe. Los dos son de una sola vez, no de cada vuel
    repitas: un aviso que aparece todos los días se deja de leer, y el día que importe pasa de largo.
    Si sale otra más nueva, sí se avisa de nuevo.
 5. **Nunca actualices sin que lo pida.** El aviso ofrece; la actualización la decide la persona.
+6. **En Cowork el aviso es otro**, porque la sesión no puede instalar: dice que la sube quien
+   administra la cuenta. Está en *Cómo se actualiza en Cowork*, en `referencias/modo-equipo.md`.
 
 **Si no podés leer el `NOVEDADES.md` publicado, seguí sin decir nada** y no anotes `chequeada_el`: se
 vuelve a intentar la próxima sesión. Acá el silencio no esconde un riesgo —a diferencia de los frenos,
