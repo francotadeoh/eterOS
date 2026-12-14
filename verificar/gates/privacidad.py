@@ -3,34 +3,52 @@
 ni una clave.
 
 Mira cada archivo publicado (git ls-files) y marca:
-  - un teléfono: un número de 10 a 15 dígitos, con o sin +, espacios o guiones, también adentro de
-    un link de WhatsApp (wa.me/<número>, ?phone=<número>)
+  - un teléfono: un número de 10 a 15 dígitos, con o sin +, espacios, guiones o paréntesis en el
+    código de área, también adentro de un link (wa.me/<número>, tel:<número>, ?phone=<número>,
+    telefono=<número>, o un pedazo de la ruta de una URL)
   - un mail que no sea de un dominio de ejemplo (example.com, example.org, example.test)
-  - algo con forma de clave: Notion (ntn_, secret_), GitHub (ghp_, github_pat_), Anthropic (sk-ant-),
-    Meta (EAA...), Slack (xoxb-, xoxp-), AWS (AKIA...), OpenAI (sk-proj-, sk-), Google (AIza...)
+  - algo con forma de clave: Notion (ntn_, secret_), GitHub (ghp_, gho_, github_pat_), Anthropic
+    (sk-ant-), Meta (EAA...), Slack (xoxb-, xoxp-), AWS (AKIA...), OpenAI (sk-proj-, sk-), Google
+    (AIza...), Stripe (sk_live_), Mercado Pago (APP_USR-), una clave privada (BEGIN ... PRIVATE KEY)
+
+Un archivo publicado que no se puede leer como texto (un PDF, un zip, otra codificación) da 2:
+no sé qué trae, y eso no es un verde.
 
 No dice de quién es el dato ni lo copia entero: da archivo, línea y tipo. Un falso positivo se
 resuelve reescribiendo el ejemplo con la forma inventada (+5491100000000, @example.test).
 """
 
+import os
 import re
 
 from _comun import ENCONTRE, LIMPIO, NO_PUDE, archivos_publicados, correr, leer, reemplazar, sin_cambios
 
-TELEFONO = re.compile(r"(?<![\w.:/#=-])\+?\d(?:[ \-.]?\d){9,14}(?![\w])")
-# El lookbehind de arriba deja pasar lo que viene después de / o =, y ahí viven los links de
-# WhatsApp: wa.me/<número> y ?phone=<número>. Este los mira aparte.
-TELEFONO_EN_LINK = re.compile(r"(?:wa\.me/|[?&]phone=)((?:\+|%2B)?\d{10,15})(?!\d)", re.IGNORECASE)
+# Entre dígito y dígito puede haber un espacio, guion o punto, y paréntesis alrededor del código
+# de área: +54 9 (11) 0000-0000, con la forma inventada.
+TELEFONO = re.compile(r"(?<![\w.:/#=-])\+?\(?\d(?:(?:[ \-.]|\)\s?|\s?\()?\d){9,14}(?![\w])")
+# El lookbehind de arriba deja pasar lo que viene después de :, / o =, y ahí viven los links:
+# wa.me/<número>, tel:<número>, ?phone=<número>, telefono=<número>, y un número que es un pedazo
+# de la ruta de una URL (/contacto/<número>/). Este los mira aparte.
+TELEFONO_EN_LINK = re.compile(
+    r"(?:wa\.me/|\btel:|\b(?:phone|tel[eé]fono|tel|cel|celular|whatsapp|n[uú]mero|numero)=|/)"
+    r"((?:\+|%2B)?\d{10,15})(?![\w.])",
+    re.IGNORECASE,
+)
 MAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 DOMINIOS_DE_EJEMPLO = {"example.com", "example.org", "example.net", "example.test"}
 CLAVE = re.compile(
     r"(ntn_[A-Za-z0-9]{20,}|secret_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
     r"|sk-ant-[A-Za-z0-9_-]{20,}|EAA[A-Za-z0-9]{30,}|xox[bp]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16}"
-    r"|(?<![A-Za-z0-9_-])sk-(?:proj-)?[A-Za-z0-9_-]{20,}|(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-]))"
+    r"|(?<![A-Za-z0-9_-])sk-(?:proj-)?[A-Za-z0-9_-]{20,}|(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])"
+    r"|gh[ousr]_[A-Za-z0-9]{20,}|[sr]k_live_[A-Za-z0-9]{16,}|APP_USR-[A-Za-z0-9-]{20,}"
+    r"|-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----)"
 )
 # Números inventados que se usan a propósito en los ejemplos (forma, no persona).
 INVENTADOS = re.compile(r"^\+?54\s?9?\s?11\s?0000\s?0{4}\d*$|^\+?549?22100000\d{2}$")
-BINARIOS = (".png", ".jpg", ".jpeg", ".gif", ".pdf", ".zip", ".ico", ".woff", ".woff2")
+# No hay una lista de binarios que se saltean: un PDF, un zip o un xlsx publicados pueden traer
+# un teléfono o una clave, y este gate no los sabe abrir. Si el repo un día publica imágenes, se
+# suman acá sus extensiones y nada más.
+SE_SALTEAN = ()
 
 
 def _digitos(s):
@@ -41,28 +59,41 @@ def medir(raiz):
     publicados = archivos_publicados(raiz)
     if publicados is None:
         return NO_PUDE, ["no pude listar los archivos publicados (git ls-files falló)"]
-    hallazgos = []
+    hallazgos, no_pude = [], []
     for ruta in publicados:
-        if ruta.lower().endswith(BINARIOS):
+        if SE_SALTEAN and ruta.lower().endswith(SE_SALTEAN):
             continue
         texto = leer(raiz, ruta)
-        if texto is None:
-            continue  # binario u otra codificación: no es texto que un modelo lea
+        if texto is None:  # binario u otra codificación: no sé si trae un dato, y eso no es un verde
+            no_pude.append(f"{ruta}: no lo pude leer como texto UTF-8, así que no sé qué trae")
+            continue
         for n, linea in enumerate(texto.splitlines(), 1):
             for m in TELEFONO.finditer(linea):
                 crudo = m.group(0)
-                if 10 <= len(_digitos(crudo)) <= 15 and not INVENTADOS.match(crudo.replace("-", "").replace(" ", "")):
+                if 10 <= len(_digitos(crudo)) <= 15 and not INVENTADOS.match(re.sub(r"[\s\-.()]", "", crudo)):
                     hallazgos.append(f"{ruta}:{n} algo con forma de teléfono (termina en {_digitos(crudo)[-2:]})")
             for m in TELEFONO_EN_LINK.finditer(linea):
                 digitos = _digitos(m.group(1).upper().replace("%2B", "+"))
                 if not INVENTADOS.match(digitos):
-                    hallazgos.append(f"{ruta}:{n} un teléfono en un link de WhatsApp (termina en {digitos[-2:]})")
+                    hallazgos.append(f"{ruta}:{n} un teléfono en un link (termina en {digitos[-2:]})")
             for m in MAIL.finditer(linea):
                 if m.group(1).lower() not in DOMINIOS_DE_EJEMPLO:
                     hallazgos.append(f"{ruta}:{n} un mail de @{m.group(1).lower()}")
             for m in CLAVE.finditer(linea):
                 hallazgos.append(f"{ruta}:{n} algo con forma de clave ({m.group(0)[:4]}…)")
+    if no_pude:
+        return NO_PUDE, hallazgos + no_pude
     return (ENCONTRE if hallazgos else LIMPIO), hallazgos
+
+
+def _escribir_bytes(ruta, contenido):
+    """Un fabricar() que deja un archivo con estos bytes tal cual (binario u otra codificación)."""
+    def fabricar(raiz):
+        p = os.path.join(raiz, ruta)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "wb") as f:
+            f.write(contenido)
+    return fabricar
 
 
 # Los datos "reales" de los controles se arman por partes: si no, este mismo archivo daría rojo.
@@ -91,6 +122,38 @@ CONTROLES = [
     ("una clave de Google con AIza",
      reemplazar("skills/eteros/SKILL.md", "Skill de ejemplo", "Skill de ejemplo. key=AI" + "za" + "Sy" + "A1b2C3d4E5" * 3 + "f6g"),
      ENCONTRE),
+    ("un PDF publicado no se puede leer como texto: no es un verde",
+     _escribir_bytes("skills/eteros/referencias/guia.pdf", b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n1 0 obj\n"), NO_PUDE),
+    ("un zip publicado no se puede leer como texto: no es un verde",
+     _escribir_bytes("skills/eteros/kit.zip", b"PK\x03\x04\x14\x00\x00\x00\x08\x00\xff\xfe"), NO_PUDE),
+    ("un archivo en latin-1 no se saltea en silencio",
+     _escribir_bytes("skills/eteros/notas.md", "Llamá al dueño, año 2026".encode("latin-1")), NO_PUDE),
+    ("un teléfono real en un link tel:",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. [llamame](tel:549351" + "5551234)"), ENCONTRE),
+    ("un teléfono real en telefono= de un formulario",
+     reemplazar("AGENTS.md", "2 pasos.", "2 pasos. https://forms.example.com/f?telefono=549351" + "5551234"), ENCONTRE),
+    ("un teléfono real adentro de la ruta de una URL",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. https://agenda.example.com/contacto/549351" + "5551234/ver"),
+     ENCONTRE),
+    ("un teléfono real con el código de área entre paréntesis",
+     reemplazar("skills/eteros/SKILL.md", "Skill de ejemplo", "Skill de ejemplo. Llamá al +54 9 (351) " + "555-1234"),
+     ENCONTRE),
+    ("un token de GitHub con gho_",
+     reemplazar("AGENTS.md", "2 pasos.", "2 pasos. gh" + "o_" + "a1B2c3D4e5" * 4), ENCONTRE),
+    ("una clave de Stripe con sk_live_",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. sk" + "_live_" + "Z9y8X7w6V5" * 3), ENCONTRE),
+    ("un token de Mercado Pago con APP_USR-",
+     reemplazar("AGENTS.md", "2 pasos.", "2 pasos. APP" + "_USR-" + "1234567890123456-120925-" + "a1b2c3d4e5" * 3 + "-123456789"),
+     ENCONTRE),
+    ("una clave privada pegada",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar.\n\n" + "-----BEGIN " + "RSA PRIVATE" + " KEY-----\nMIIEow\n"),
+     ENCONTRE),
+    ("un tel: y un número entre paréntesis inventados no cuentan",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. tel:+5491100000000 y +54 9 (11) 0000-0000"),
+     LIMPIO),
+    ("un número corto en la ruta de una URL no es un teléfono",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. https://example.com/o/r/pull/8 y /issues/1234567"),
+     LIMPIO),
     ("una palabra con sk- adentro o un sk- corto no son claves",
      reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. risk-assessment-checklist-template sk-corta AIzaCorta"),
      LIMPIO),
