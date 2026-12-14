@@ -43,8 +43,9 @@ Qué mira, y por qué cada cosa es un rojo:
   - el Núcleo no está abierto a cualquiera con el link, y ninguna regla deja escribir a quien
     solo puede ver: quien no tiene acceso no ve ni cambia nada (control 6).
   - lo que es de todos (negocio, frenos, objetivos) lo escribe solo el dueño: ninguna regla lo
-    abre a otro nivel que owner, y su escrito_por es el socio marcado como dueño. Un área solo se
-    escribe con {self}: ninguna regla deja escribir el área de cualquiera (control 6).
+    abre a otro nivel que owner, y su escrito_por está y es el socio marcado como dueño. Un área
+    solo se escribe con {self} o self; una tabla de procesos, con {self}, self u owner; la lista
+    de socios, con owner, self o {self}: ninguna regla deja escribir lo de otro. Una ruta con / adelante cuenta igual (control 6).
 
 El control 3 (quien no es de la organización no recibe los skills) no se puede mirar desde
 archivos: es una prueba en la organización, y se anota aparte.
@@ -190,7 +191,11 @@ def _medir_nucleo(nucleo, conectadas):
         dueno = _texto(duenos[0].get("socio"))
         for t in UNA_SOLA:
             for fila in nucleo[t]:
-                if _texto(fila.get("escrito_por")) and _texto(fila.get("escrito_por")) != dueno:
+                if not _texto(fila.get("escrito_por")):
+                    estado = ENCONTRE
+                    hallazgos.append(f"«{t}» no dice quién lo escribió (escrito_por): no se puede ver "
+                                     "que lo escribió el dueño (control 6)")
+                elif _texto(fila.get("escrito_por")) != dueno:
                     estado = ENCONTRE
                     hallazgos.append(f"«{t}» lo escribió «{fila.get('escrito_por')}», que no es el dueño: "
                                      "lo que es de todos lo escribe solo el dueño (control 6)")
@@ -303,7 +308,9 @@ def _medir_acceso(nucleo):
         if escribe == "view":
             estado = ENCONTRE
             hallazgos.append(f"la regla de «{camino}» deja escribir a quien solo puede ver (control 6)")
-        tabla = str(camino).split("/")[0].strip().lower()
+        # «/negocio» es «negocio»: la barra de adelante no puede esconder la tabla.
+        tabla = str(camino).strip().lstrip("/").split("/")[0].strip().lower()
+        propia = "{self}" in str(camino)
         if tabla in DE_TODOS and escribe is not None and escribe != "owner":
             estado = ENCONTRE
             hallazgos.append(f"la regla de «{camino}» deja escribir lo que es de todos con «{escribe}»: "
@@ -312,6 +319,14 @@ def _medir_acceso(nucleo):
             estado = ENCONTRE
             hallazgos.append(f"la regla de «{camino}» deja escribir el área de otro con «{escribe}»: "
                              "un área la escribe solo su dueño, con {self} (control 6)")
+        if tabla == "socios" and not propia and escribe is not None and escribe not in ("owner", "self"):
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir la fila de otro socio con «{escribe}»: "
+                             "la lista la escribe el dueño y cada socio solo su fila, con {self} (control 6)")
+        if tabla == "procesos" and not propia and escribe is not None and escribe not in ("owner", "self"):
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir los procesos de otro con «{escribe}»: "
+                             "los procesos siguen la regla de las áreas (control 6)")
     return estado, hallazgos
 
 
@@ -543,6 +558,16 @@ CONTROLES = [
      _nucleo(lambda n: n["acceso"]["reglas"][0].update(write="interact")), ENCONTRE),
     ("control 6: una regla deja escribir el área de cualquiera",
      _nucleo(lambda n: n["acceso"]["reglas"][3].update(write="interact")), ENCONTRE),
+    ("control 6: una regla deja escribir la lista de socios a cualquiera",
+     _nucleo(lambda n: n["acceso"]["reglas"][1].update(write="interact")), ENCONTRE),
+    ("control 6: una regla deja escribir los procesos de cualquiera",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": "procesos", "read": "view", "write": "interact"})),
+     ENCONTRE),
+    ("control 6: una regla con / adelante (/negocio) deja escribir lo que es de todos",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": "/negocio", "read": "view", "write": "interact"})),
+     ENCONTRE),
+    ("control 6: los frenos sin escrito_por no dicen que los escribió el dueño",
+     _nucleo(lambda n: n["frenos"][0].pop("escrito_por")), ENCONTRE),
     ("control 6: los frenos los escribió un socio que no es el dueño",
      _nucleo(lambda n: n["frenos"][0].update(escrito_por="Beto")), ENCONTRE),
     ("control 6: una regla con un nivel que no existe",
