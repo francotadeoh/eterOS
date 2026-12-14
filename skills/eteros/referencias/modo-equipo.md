@@ -157,6 +157,23 @@ dueño crea el negocio**, aunque tenga ganas de adelantar.
    Socios: no se inventan áreas. **La línea base del área** se congela en su fila de Áreas.
 6. **Su hoja de ruta**, en su fila de Áreas: los próximos objetivos de su área, en orden, cada uno con
    a qué objetivo del negocio sirve.
+6. bis. **El resumen para el acompañamiento por WhatsApp.** Si el equipo tiene acompañamiento por
+   WhatsApp (FrancOS), al cerrar la hoja de ruta dale un bloque corto para que lo mande él, tal cual,
+   a ese número. Así el acompañamiento arranca sabiendo lo que ya auditó y no se lo vuelve a preguntar.
+   Va con este título y estas cinco líneas, con sus palabras y **sin datos de otros socios ni números
+   del negocio que no sean de su área**:
+
+   ```
+   Resumen para FrancOS
+   Área: …
+   Proceso prioritario: … (cuántas horas por semana le lleva hoy)
+   Bloqueos: …
+   Hoja de ruta: 1) … 2) … 3) …
+   Objetivo del negocio al que sirve: …
+   ```
+
+   No lo manda eterOS: lo copia y lo manda la persona. Si no hay acompañamiento por WhatsApp, este paso
+   no se hace.
 7. **Paso 7, su primer objetivo**, del área y en el Núcleo. **Paso 8, el cierre**, con la revisión que
    dice el paso 8 para modo equipo.
 
