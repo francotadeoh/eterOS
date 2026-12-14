@@ -63,8 +63,9 @@ Dos líneas, salidas de las dos preguntas del paso 3.
   se conecta esta misma herramienta y se reconstruye desde ahí. No hay nada que copiar de una máquina
   a la otra, porque las dos leen del mismo lugar.
 - **Si hay alguien más además del dueño.** El equipo **no instala nada**: mira y trabaja en la
-  herramienta conectada. Si además alguien del equipo instala el sistema, hereda el negocio y el
-  diagnóstico, y **los frenos los confirma, no los escribe**.
+  herramienta conectada. Si además cada socio va a instalar el suyo, eso es **modo equipo** y este
+  archivo no se escribe: el negocio vive una sola vez en el lugar compartido. Ver
+  `referencias/modo-equipo.md`.
 
 **Los frenos no se reconstruyen desde la herramienta**, a propósito: tienen que funcionar aunque la
 conexión no responda. Si algún día las listas de dos máquinas no coinciden, se dice y decide la

@@ -14,6 +14,10 @@ gate() {  # gate <nombre> <exit normal> <exit de --controles>
   printf 'import sys\nsys.exit(%s if sys.argv[1:] == ["--controles"] else %s)\n' "$3" "$2" \
     > "$tmp/verificar/gates/$1.py"
 }
+gate_instancia() {  # gate_instancia <nombre> <exit de --controles>: sin ruta, sale 2 a propósito
+  printf 'import sys\nMIDE = "una instancia"\nsys.exit(%s if sys.argv[1:] == ["--controles"] else 2)\n' "$2" \
+    > "$tmp/verificar/gates/$1.py"
+}
 limpiar() { rm -f "$tmp"/verificar/gates/*.py; }
 
 fallas=0
@@ -32,6 +36,8 @@ limpiar; gate a 1 0; gate z 2 0;           esperar 2 "el 2 pisa aunque llegue ú
 limpiar; gate a 0 1;                       esperar 2 "un gate cuyos controles no fallan es un 2"
 limpiar; gate a 7 0;                       esperar 2 "un exit raro no se lee como hallazgo"
 limpiar; gate _ayuda 1 1; gate a 0 0;      esperar 0 "los archivos con _ no son gates"
+limpiar; gate a 0 0; gate_instancia i 0;   esperar 0 "un gate de instancia no mide el repo, solo sus controles"
+limpiar; gate a 0 0; gate_instancia i 1;   esperar 2 "un gate de instancia cuyos controles no fallan es un 2"
 limpiar;                                   esperar 2 "sin gates no hay verde"
 
 exit "$fallas"
