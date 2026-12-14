@@ -61,6 +61,30 @@ persona ya llenó; se usa de acá en adelante, para lo que todavía no existe.
 `instalada`. Si no existe, la instalación es de antes de que se registrara la versión: es la **v1.2 o
 anterior**.
 
+**Cómo se reemplaza, en este orden.** Si un paso falla, frená ahí: no sigas con el siguiente.
+
+1. **Bajá la versión nueva a una carpeta aparte**, nunca encima de la instalada: un `git clone --depth 1`
+   del repo a una carpeta temporal o, sin git, el zip de `main`. Leé su `NOVEDADES.md` y la línea
+   *"Versión de este método"* de su `skills/eteros/SKILL.md`: si no dicen la misma versión, el repo
+   está a mitad de una publicación. No actualices; decile que lo intente más tarde.
+2. **Encontrá dónde está instalado cada skill** que vas a reemplazar: casi siempre
+   `~/.claude/skills/<nombre>/`. Si un skill del repo no está ahí, no lo instales de paso: se
+   reemplaza lo que ya estaba. Si lo sirve un plugin, no se toca. Si hay dos copias del mismo skill,
+   preguntá cuál usa antes de tocar ninguna.
+3. **Respaldá cada carpeta que vas a reemplazar** en `~/.claude/eteros/backups-skills/<nombre>-<versión
+   que tenía>-<fecha>/`. Es lo único que se escribe en `~/.claude/eteros/` aparte de `estado/version.json`,
+   y va ahí porque un respaldo adentro de `~/.claude/skills/` queda como un skill viejo que se puede
+   activar.
+4. **Reemplazá la carpeta entera**, no archivo por archivo: así no quedan referencias de una versión
+   que ya no existe.
+5. **Comprobá** que la línea *"Versión de este método"* del `SKILL.md` instalado diga la versión nueva.
+   Si no la dice, o algo falló en el medio, volvé a poner el respaldo y decile que no se pudo
+   actualizar y que su sistema quedó como estaba.
+
+**En Cowork o en modo equipo** el skill no vive en `~/.claude/skills/`: se actualiza como se
+instaló, siguiendo `referencias/modo-equipo.md`, y la versión se anota en la fila del socio en el
+Núcleo, no en `estado/version.json`.
+
 **Después de actualizar, contale qué hay de nuevo desde la suya, no solo lo último.** Leé
 `NOVEDADES.md` del repo y contale **todas las versiones más nuevas que la que tenía**, de la más nueva
 a la más vieja. Alguien que se salteó dos actualizaciones no tiene por qué enterarse solo de la

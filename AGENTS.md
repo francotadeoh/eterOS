@@ -212,6 +212,20 @@ primera publicada: si subís una y no la otra, o el aviso no salta nunca, o salt
 **Cuidado con el orden de push:** apenas `NOVEDADES.md` llega a `main`, las instalaciones empiezan a
 avisar. No publiques el título de una versión que todavía no está en `main` entera.
 
+**El procedimiento, de punta a punta:**
+
+1. Todo el cambio va en un PR a `main`, con la entrada nueva arriba de `NOVEDADES.md` y la línea de
+   versión de `skills/eteros/SKILL.md` subidas en el mismo commit. `verificar/verificar.sh` en verde
+   (el gate `formato` compara las dos líneas).
+2. El merge lo hace el dueño del repo. Es la publicación: apenas está en `main`, las instalaciones
+   empiezan a avisar.
+3. Después del merge, una etiqueta en el commit de `main` con el nombre de la versión (`v1.7`):
+   `git tag -a v1.7 -m "v1.7" <commit> && git push origin v1.7`. La etiqueta no dispara nada; sirve
+   para saber qué había en cada versión y para comparar dos (`git diff v1.6 v1.7`). Una etiqueta
+   publicada no se mueve ni se borra: si la versión salió mal, va la siguiente.
+4. Si el cambio toca lo que corre en una instalación del equipo (Cowork), el `.zip` del skill se
+   arma desde el commit etiquetado, no desde una rama.
+
 **Volver atrás no es revertir.** Si una versión salió con un error, revertir el commit en `main` no
 le llega a nadie que ya actualizó: el aviso solo salta cuando `main` tiene una versión **más nueva**
 que la instalada, y con el revert `main` vuelve a una más vieja, así que esas instalaciones se quedan
