@@ -91,8 +91,12 @@ existe por la misma razón de siempre: un freno tiene que funcionar cuando la co
 Pero ya no es dueña: la escribe el sistema copiando del Núcleo, con fecha, y nadie la edita a mano.
 
 - **Al arrancar cada sesión, se compara.** Si coinciden, no se dice nada.
-- **Si el Núcleo cambió** —el dueño sumó o sacó un freno—, se actualiza la copia y se dice en una
-  línea qué cambió. Nunca en silencio.
+- **Si el Núcleo sumó un freno**, se suma a la copia y se dice en una línea. Sumar nunca afloja nada.
+- **Si en el Núcleo falta un freno que la copia tiene, no se saca todavía.** Sacar un freno afloja lo
+  que el sistema puede hacer, y el Núcleo lo puede editar más de una persona. Se sigue frenando por la
+  suma y se le dice a la persona qué freno falta, quién figura como el último que escribió los frenos
+  (`escrito_por`) y cuándo (`actualizado`). Se saca de la copia recién cuando la persona confirma que
+  lo sacó el dueño. Si `escrito_por` no es el dueño, no se saca y se le avisa al dueño.
 - **Si la copia tiene un freno que el Núcleo no**, frena igual —se frena por la suma, como siempre— y
   se le propone al dueño sumarlo. No se borra de la copia hasta que el dueño decida.
 - **Si el Núcleo no responde**, mandan los de la copia, y se dice que no se pudo comparar.
@@ -288,7 +292,7 @@ frenos. Lo que en Claude Code vive en esos archivos, en Cowork vive en dos lugar
 | `estado/version.json` | **su fila de Socios**, en `estado`: `paso`, `actualizado`, `version`, y los dos del aviso de versión nueva, `chequeada_el` y `avisada` |
 | `estado/goals.json` | **la fila de su área**: sus objetivos en `objetivos` y sus rutinas en `rutinas`. Que la instalación cerró lo dice `paso: operar` |
 | `README.md`, al cerrar | **no se escribe.** Lo que dice el README lo dice el Núcleo |
-| `frenos.md`, la copia de trabajo | **no hay copia.** Se leen del Núcleo al arrancar cada sesión, y su fila guarda `frenos_confirmados_el` |
+| `frenos.md`, la copia de trabajo | **no hay copia de trabajo.** Se leen del Núcleo al arrancar cada sesión, y su fila guarda `frenos_confirmados_el` y `frenos_confirmados`: **la lista** de los frenos que confirmó, no solo la fecha |
 
 **Su fila se encuentra por su cuenta.** En la página de Claude es la que lleva su id; si la
 herramienta no sabe quién es, se pregunta el nombre una vez y se busca en Socios.
@@ -318,6 +322,10 @@ siempre.
 **Sin carpeta no hay copia de trabajo, así que si el Núcleo no responde, no se hace nada que pueda
 tocar un freno.** Se para, se dice en una línea y se sigue con lo que no toca ninguno. Es la versión
 de *se frena por la suma* cuando no se puede leer la lista: ante la duda, se frena.
+
+**Si el Núcleo tiene menos frenos que `frenos_confirmados`, se frena por la lista confirmada**, igual
+que en Claude Code: el freno que falta sigue valiendo hasta que la persona confirme que lo sacó el
+dueño. Recién ahí se reescribe `frenos_confirmados`.
 
 ### El proyecto del área
 
