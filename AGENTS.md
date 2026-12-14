@@ -59,6 +59,11 @@ Los gates se descubren solos: cualquier `_build/V<n>-*.py` entra, y en la públi
 `verificar/gates/*.py` que no empiece con `_`. Uno nuevo no se puede olvidar de agregar, uno borrado
 no deja un nombre colgado.
 
+Pero los que miden el repo en la pública —`contradicciones`, `formato`, `privacidad`, `referencias`—
+están además en la lista `OBLIGATORIOS` de `verificar/verificar.sh`: si uno falta (borrado o
+renombrado con `_`) o declara `MIDE`, el estado es `2`. Un PR no apaga un gate en silencio; sacarlo
+de la lista es una línea que se ve en el diff.
+
 **Un gate público nuevo** va en `verificar/gates/`, usa `_comun.py` y trae su lista de `CONTROLES`
 contra la instancia sana de ejemplo que arma `_comun.py`: el caso sano tiene que dar `0` y cada caso
 malo su rojo. **Nunca lee nada fuera del repo publicado** —ni `_build/`, ni `~/.claude/`, ni datos de

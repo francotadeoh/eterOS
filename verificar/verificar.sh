@@ -12,11 +12,17 @@
 #
 # Un gate que declara MIDE = "una instancia" no mide este repo sino lo que le quedó instalado a
 # alguien: acá corren solo sus controles. Contra una instancia se corre aparte, con su ruta.
+#
+# Los gates OBLIGATORIOS miden el repo y no se pueden apagar desde un PR: si falta uno (borrado o
+# renombrado con _) o declara MIDE (dejaría de medir el repo), el estado es 2. Sumar uno a la
+# lista es una línea; sacarlo es una decisión que se ve en el diff.
 
 set -u
 export PYTHONDONTWRITEBYTECODE=1
 shopt -s nullglob
 cd "$(dirname "$0")/.." || exit 2
+
+OBLIGATORIOS=(contradicciones formato privacidad referencias)
 
 estado=0
 peor() {
@@ -40,6 +46,19 @@ if ! command -v python3 >/dev/null 2>&1; then
   echo "no hay python3: no pude medir"
   exit 2
 fi
+
+for o in "${OBLIGATORIOS[@]}"; do
+  g="verificar/gates/$o.py"
+  if [ ! -f "$g" ]; then
+    echo "▸ $o: es obligatorio y no está en verificar/gates/ (¿borrado o renombrado con _?): no pude medir"
+    echo
+    peor 2
+  elif grep -Eq '^[[:space:]]*MIDE[[:space:]]*=' "$g"; then
+    echo "▸ $o: es obligatorio y declara MIDE, así que no mediría el repo: no pude medir"
+    echo
+    peor 2
+  fi
+done
 
 for g in "${gates[@]}"; do
   nombre=$(basename "$g" .py)
