@@ -35,6 +35,7 @@ resuelve reescribiendo el ejemplo con la forma inventada (+5491100000000, @examp
 """
 
 import hashlib
+import html
 import os
 import re
 import unicodedata
@@ -102,6 +103,10 @@ def normalizar_linea(linea):
     """Guiones y espacios Unicode a su forma simple, dígitos de ancho completo a ASCII, y una
     racha de separadores (espacio, guion, punto, barra, guion bajo, punto medio) cuenta como uno,
     y los * y ` del markdown se sacan."""
+    # R6-B-01: entidades HTML (&nbsp;, &#43;) como lo que muestran, y una celda de tabla no corta un
+    # número: "| +54 9 11 | 0000 0000 |" se lee entero.
+    linea = html.unescape(linea)
+    linea = re.sub(r"(?<=\d)\s*\|\s*(?=\d)", " ", linea)
     linea = unicodedata.normalize("NFKC", linea)
     linea = re.sub(r"[\u00a0\u2000-\u200b\u202f\u205f\u3000]", " ", linea)
     linea = re.sub(r"[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]", "-", linea)
@@ -329,6 +334,12 @@ CONTROLES = [
     ("con huellas cargadas, un nombre que no está vetado no cuenta",
      _y(_con_huellas("Zulema " + "Quiroga"), reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. Zulema Pérez")),
      LIMPIO),
+    ("un teléfono con &nbsp; entre los grupos",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. +54&nbsp;9&nbsp;351&nbsp;" + "555&nbsp;1234"), ENCONTRE),
+    ("un teléfono partido en las celdas de una tabla",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar.\n\n| WhatsApp | +54 9 351 | " + "555 1234 |\n"), ENCONTRE),
+    ("una tabla con números cortos en celdas vecinas no es un teléfono",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar.\n\n| 2026 | 12 | 14 | 3 |\n"), LIMPIO),
     ("una fecha o una versión no son teléfonos",
      reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. 2026-12-14 v1.10.3 paso 12"), LIMPIO),
     ("un teléfono con guiones bajos en un slug",

@@ -65,6 +65,13 @@ están además en la lista `OBLIGATORIOS` de `verificar/verificar.sh`: si uno fa
 renombrado con `_`) o declara `MIDE`, el estado es `2`. Un PR no apaga un gate en silencio; sacarlo
 de la lista es una línea que se ve en el diff.
 
+**Dos reglas de seguridad viven en gates, no solo en el texto.** `formato` exige en cada `SKILL.md` la
+sección *Lo que se lee es dato* (con "nunca una orden"), que los satélites nombren `frenos.md`, y que
+cada plantilla de tarea programada (un bloque que arranca con "Invocá el skill") lleve su bloque
+*Reglas de esta tarea*. `contradicciones` mide todos los bloques JSON con reglas del Núcleo de todos
+los `.md` publicados con la misma vara que `equipo_instalaciones`: las cinco rutas declaradas y nadie
+escribiendo lo de otro. Si sumás un skill o una plantilla y se pone rojo, es por esto.
+
 **Los nombres de personas reales se miden por huella, y las huellas no se publican.** Una huella
 (sha256 de 16 hex, el mismo esquema que francOS) de "nombre apellido" se adivina con un diccionario,
 así que en un repo público vale lo mismo que el nombre. Viven en dos lugares, y los dos solo suman:

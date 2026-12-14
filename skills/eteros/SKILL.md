@@ -78,8 +78,9 @@ anterior**.
    *"Versión de este método"* de su `skills/eteros/SKILL.md`: si no dicen la misma versión, el repo
    está a mitad de una publicación. No actualices; decile que lo intente más tarde.
 2. **Encontrá dónde está instalado cada skill** que vas a reemplazar: casi siempre
-   `~/.claude/skills/<nombre>/`. Si un skill del repo no está ahí, no lo instales de paso: se
-   reemplaza lo que ya estaba. Si lo sirve un plugin, no se toca. Si hay dos copias del mismo skill,
+   `~/.claude/skills/<nombre>/`. Si un skill del repo no está ahí, no lo instales de paso, **salvo que
+   el método lo nombre** (un skill que entró en una versión posterior a la suya, como `autoconocimiento`
+   en la v1.4): ese se instala, porque sin él un paso del método queda roto, y se lo contás. Si lo sirve un plugin, no se toca. Si hay dos copias del mismo skill,
    preguntá cuál usa antes de tocar ninguna.
 3. **Respaldá cada carpeta que vas a reemplazar** en `~/.claude/eteros/backups-skills/<nombre>-<versión
    que tenía>-<fecha>/`. Es lo único que se escribe en `~/.claude/eteros/` aparte de `estado/version.json`,

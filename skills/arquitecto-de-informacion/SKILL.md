@@ -109,11 +109,11 @@ pedir nunca:
    el método. Ahí viven los skills, ahí abre conversaciones, ahí se ejecuta
    todo. **La parte técnica la hacés vos:** él no edita archivos ni corre
    comandos.
-2. **Claude en Chrome (Cowork).** Extensión oficial de Anthropic para Chrome
+2. **Claude en Chrome.** Extensión oficial de Anthropic para Chrome
    que permite que Claude tome control del navegador del participante. Si
    todavía no la instaló, el skill lo guía:
    *"Andá al Chrome Web Store, buscá 'Claude' y hacé click en 'Añadir a
-   Chrome'. Confirmá los permisos. Listo — ahora Claude puede ver y operar
+   Chrome'. Confirmá los permisos y, si Chrome te deja elegir el acceso a sitios, dejala solo en los sitios de este proceso. Listo — ahora Claude puede ver y operar
    tu navegador."*
 3. **Conectores MCP nativos** disponibles en Claude (Notion, Google Drive,
    Google Calendar, Gmail). Se conectan una vez desde Settings → Connectors.
@@ -124,7 +124,7 @@ pedir nunca:
 | Situación | Qué hace el skill |
 |---|---|
 | El dato vive en una herramienta con **conector MCP nativo** (Notion, Drive, Calendar, Gmail) | Guiás al participante a conectar el MCP una vez. El skill lee/escribe directo. |
-| El dato vive en una herramienta **sin conector nativo pero accesible por web** (CRM, ERP web, sistema del rubro, portales) | Usás Claude en Chrome (Cowork) para abrir la herramienta y operar por control del navegador cuando haga falta mapear estructura. |
+| El dato vive en una herramienta **sin conector nativo pero accesible por web** (CRM, ERP web, sistema del rubro, portales) | Usás Claude en Chrome para abrir la herramienta y operar por control del navegador cuando haga falta mapear estructura. |
 | El dato vive en una herramienta **offline, legacy o sin acceso web** | Pedís screenshots, CSV o descripción verbal. Documentás sobre eso. |
 | La tarea implica **programar, conectar APIs o escribir código** | **Nunca. Refrasear para que sea ejecutable con los 3 niveles anteriores.** |
 
