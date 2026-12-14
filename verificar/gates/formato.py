@@ -6,6 +6,11 @@ Por cada carpeta de skills/:
   - `name` existe, es kebab-case, tiene hasta 64 caracteres y es igual al nombre de la carpeta
   - `description` existe, no está vacía, tiene hasta 1024 caracteres y no trae etiquetas <...>
     (pasado ese largo, o con etiquetas, el skill no se carga o se carga cortado)
+  - el frontmatter es YAML válido: sin tabs, sin claves repetidas, comillas cerradas, y un valor sin
+    comillas que no trae ": " ni " #" ni arranca con un carácter que YAML reserva. Si no, el
+    cargador lo rechaza o lo lee cortado, y el skill no aparece. Si PyYAML está instalado, además
+    se parsea de verdad; el chequeo propio corre siempre, así el resultado no depende de la
+    máquina.
 
 Y en NOVEDADES.md:
   - al menos una versión, con títulos `## vX.Y — mes año`
@@ -49,6 +54,58 @@ def _frontmatter(texto):
     return {k: v.strip().strip('"').strip("'") for k, v in campos.items()}
 
 
+RESERVADOS_AL_INICIO = tuple("[]{}*&!|>%@`#,?")
+
+
+def _problemas_yaml(texto):
+    """Lo que hace que el frontmatter no sea YAML válido (o se lea cortado). [] si está bien."""
+    lineas = texto.splitlines()
+    fin = next(i for i in range(1, len(lineas)) if lineas[i].strip() == "---")
+    bloque = lineas[1:fin]
+    problemas, vistas, en_bloque = [], set(), False
+    for n, linea in enumerate(bloque, 2):
+        if "\t" in linea[: len(linea) - len(linea.lstrip())]:
+            problemas.append(f"línea {n}: indenta con tab (YAML no lo acepta)")
+        if not linea.strip() or linea.lstrip().startswith("#"):
+            continue
+        m = re.match(r"^([A-Za-z_][\w-]*):(?:\s+(.*))?$", linea)
+        if not m:
+            if linea.startswith((" ", "\t")):
+                if not en_bloque and re.search(r":\s", linea):
+                    problemas.append(f"línea {n}: la continuación de un valor sin comillas trae «: »")
+                continue
+            problemas.append(f"línea {n}: no es «clave: valor»")
+            continue
+        clave, valor = m.group(1), (m.group(2) or "").strip()
+        if clave in vistas:
+            problemas.append(f"línea {n}: la clave `{clave}` está repetida")
+        vistas.add(clave)
+        en_bloque = valor in (">", "|", ">-", "|-", ">+", "|+")
+        if not valor or en_bloque:
+            continue
+        if valor[0] in "\"'":
+            if len(valor) < 2 or valor[-1] != valor[0]:
+                problemas.append(f"línea {n}: `{clave}` abre comillas y no las cierra en la misma línea")
+            continue
+        if valor.startswith(RESERVADOS_AL_INICIO):
+            problemas.append(f"línea {n}: `{clave}` arranca con «{valor[0]}», que YAML reserva: va entre comillas")
+        if re.search(r":(\s|$)", valor):
+            problemas.append(f"línea {n}: `{clave}` trae «: » sin comillas (YAML lo lee como otra clave)")
+        if " #" in valor:
+            problemas.append(f"línea {n}: `{clave}` trae « #» sin comillas (YAML corta ahí: el resto es comentario)")
+    try:
+        import yaml  # opcional: si está, se parsea de verdad
+    except ImportError:
+        return problemas
+    try:
+        datos = yaml.safe_load("\n".join(bloque))
+        if not isinstance(datos, dict):
+            problemas.append("el frontmatter no es un mapa clave: valor")
+    except yaml.YAMLError as e:
+        problemas.append(f"YAML no lo parsea: {str(e).splitlines()[0]}")
+    return problemas
+
+
 def _medir_skills(raiz, publicados):
     carpetas = sorted({p.split("/")[1] for p in publicados if p.startswith("skills/") and p.count("/") >= 2})
     if not carpetas:
@@ -68,6 +125,10 @@ def _medir_skills(raiz, publicados):
             estado = ENCONTRE
             hallazgos.append(f"{ruta} no arranca con un frontmatter --- ... --- cerrado")
             continue
+        problemas_yaml = _problemas_yaml(texto)
+        if problemas_yaml:
+            estado = ENCONTRE
+            hallazgos += [f"{ruta}: frontmatter, {p}" for p in problemas_yaml]
         nombre = campos.get("name", "")
         descripcion = " ".join(campos.get("description", "").split())
         problemas = []
@@ -175,6 +236,28 @@ CONTROLES = [
     ("un frontmatter sin cerrar",
      reemplazar("skills/eteros/SKILL.md", "controles negativos.\n---\n", "controles negativos.\n"),
      ENCONTRE),
+    ("una description sin comillas con «: » adentro",
+     reemplazar("skills/eteros/SKILL.md", "description: >\n  Skill de ejemplo para los controles negativos.\n",
+                "description: Skill de ejemplo: para los controles negativos.\n"), ENCONTRE),
+    ("una description sin comillas con « #» adentro",
+     reemplazar("skills/eteros/SKILL.md", "description: >\n  Skill de ejemplo para los controles negativos.\n",
+                "description: Skill de ejemplo #1 para los controles.\n"), ENCONTRE),
+    ("una description que arranca con un carácter reservado",
+     reemplazar("skills/eteros/SKILL.md", "description: >\n  Skill de ejemplo para los controles negativos.\n",
+                "description: *Skill* de ejemplo.\n"), ENCONTRE),
+    ("una description con comillas sin cerrar",
+     reemplazar("skills/eteros/SKILL.md", "description: >\n  Skill de ejemplo para los controles negativos.\n",
+                "description: \"Skill de ejemplo.\n"), ENCONTRE),
+    ("una clave repetida",
+     reemplazar("skills/eteros/SKILL.md", "name: eteros\n", "name: eteros\nname: eteros\n"), ENCONTRE),
+    ("un frontmatter indentado con tab",
+     reemplazar("skills/eteros/SKILL.md", "description: >\n  Skill de ejemplo", "description: >\n\tSkill de ejemplo"),
+     ENCONTRE),
+    ("una description entre comillas con «: » adentro está bien",
+     reemplazar("skills/eteros/SKILL.md", "description: >\n  Skill de ejemplo para los controles negativos.\n",
+                "description: \"Skill de ejemplo: para los controles negativos.\"\n"), LIMPIO),
+    ("una description en bloque con «: » adentro está bien",
+     reemplazar("skills/eteros/SKILL.md", "Skill de ejemplo para", "Skill de ejemplo: para"), LIMPIO),
     ("una carpeta de skill sin SKILL.md",
      borrar("skills/eteros/SKILL.md"), ENCONTRE),
     ("NOVEDADES con la versión vieja arriba",
