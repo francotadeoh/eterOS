@@ -194,8 +194,10 @@ def medir(raiz):
     bloques_de_reglas = 0
     for ruta in md:
         texto = leer(raiz, ruta) or ""
-        for k, bloque in enumerate(re.findall(r"```json\s*\n(.*?)```", texto, re.S), 1):
-            if '"rules"' not in bloque:
+        # R7-H-02: cualquier bloque de código (```json, ```JSON, ```js, ``` a secas) con "rules":
+        # el que copia las reglas no mira la etiqueta del bloque.
+        for k, bloque in enumerate(re.findall(r"^[ \t]*```[^\n]*\n(.*?)^[ \t]*```", texto, re.S | re.M), 1):
+            if not re.search(r'"rules"\s*:', bloque, re.I):
                 continue
             bloques_de_reglas += 1
             donde = f"{ruta} (bloque de reglas {k})"
@@ -260,6 +262,12 @@ CONTROLES = [
      ENCONTRE),
     ("un bloque de reglas laxo en otro archivo publicado",
      lambda raiz: [_con_reglas(REGLAS_SANAS)(raiz), reemplazar("AGENTS.md", "2 pasos.", "2 pasos.\n\n```json\n" + REGLAS_LAXAS + "```\n")(raiz)],
+     ENCONTRE),
+    ("un bloque de reglas laxo etiquetado ```JSON",
+     lambda raiz: [_con_reglas(REGLAS_SANAS)(raiz), reemplazar("AGENTS.md", "2 pasos.", "2 pasos.\n\n```JSON\n" + REGLAS_LAXAS + "```\n")(raiz)],
+     ENCONTRE),
+    ("un bloque de reglas laxo sin etiqueta",
+     lambda raiz: [_con_reglas(REGLAS_SANAS)(raiz), reemplazar("AGENTS.md", "2 pasos.", "2 pasos.\n\n```\n" + REGLAS_LAXAS + "```\n")(raiz)],
      ENCONTRE),
     ("el archivo sin el bloque de reglas", _con_reglas("no hay rules acá\n"), ENCONTRE),
     ("la instancia sana da limpio", sin_cambios, LIMPIO),

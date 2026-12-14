@@ -68,7 +68,9 @@ function pintar(){
     return '<div class="card"><h3>'+esc(d.socio)+(esDueno(d.es_dueno)?' · dueño':'')+'</h3><div class="mut">'+esc(d.area||'área sin decir')+' · '+esc(d.rol||'')+'</div>'+lista(d.proyectos)+
     (a?'<h3 style="margin-top:12px">Auditoría</h3><pre>'+esc(a.auditoria||'')+'</pre>'+(a.hoja_de_ruta?'<h3 style="margin-top:12px">Hoja de ruta</h3>'+lista(a.hoja_de_ruta):'')+
     (arr(a.procesos).length?'<h3 style="margin-top:12px">Procesos</h3><ul>'+arr(a.procesos).map(p=>'<li>'+esc(p&&p.proceso)+(arr(p&&p.depende_de).length?' <span class="tag">depende de '+esc(arr(p.depende_de).join(', '))+'</span>':'')+(arr(p&&p.impacta_a).length?' <span class="tag">impacta a '+esc(arr(p.impacta_a).join(', '))+'</span>':'')+'</li>').join('')+'</ul>':'')+firma(a):'<p class="mut">Todavía no publicó su área.</p>')+'</div>';}).join(''):'<p class="mut">Todavía no hay socios cargados.</p>';
-  const cruces=[];datos.areas.forEach(a=>arr(a.data&&a.data.procesos).forEach(p=>{arr(p&&p.depende_de).forEach(x=>cruces.push(a.data.area+' depende de '+x+': '+p.proceso));arr(p&&p.impacta_a).forEach(x=>cruces.push(a.data.area+' impacta a '+x+': '+p.proceso));}));
+  // R7-H-05: el cruce se nombra por el socio dueño del documento (su id), igual que arriba, no por un campo libre.
+  const quien=id=>{const s=datos.socios.find(x=>x.id===id);return s&&s.data?(s.data.area||s.data.socio||id):id;};
+  const cruces=[];datos.areas.forEach(a=>arr(a.data&&a.data.procesos).forEach(p=>{arr(p&&p.depende_de).forEach(x=>cruces.push(quien(a.id)+' depende de '+x+': '+(p&&p.proceso)));arr(p&&p.impacta_a).forEach(x=>cruces.push(quien(a.id)+' impacta a '+x+': '+(p&&p.proceso)));}));
   if(cruces.length){$('cruces').className='card';$('cruces').innerHTML='<ul>'+cruces.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>';}
 }
 (async()=>{

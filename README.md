@@ -228,8 +228,9 @@ borrar algo. El onboarding te deja armar tu propia lista, y esa lista tiene **un
 ## Privacidad
 
 Este repositorio es el instalador: **no recibe ni un dato tuyo.** El criterio y el estado del
-sistema viven en tu máquina, en `~/.claude/eteros/`. Las claves de las herramientas que conectás
-quedan en tu computadora.
+sistema viven en tu máquina, en `~/.claude/eteros/`. Las herramientas que conectás desde Claude
+(conectores) quedan autorizadas en tu cuenta de Claude, no en este repo; una clave que cargues a
+mano en un archivo queda en tu computadora.
 
 Pero no todo queda en tu máquina, y es a propósito:
 

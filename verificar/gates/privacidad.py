@@ -53,8 +53,14 @@ TELEFONO_EN_LINK = re.compile(
     r"((?:\+|%2B)?\d{10,15})(?![\w.])",
     re.IGNORECASE,
 )
+# R7-B-01: un número pegado a «:», «=» o «#» (WhatsApp:<número>, id=<número>, #<número>) o con el +
+# codificado (%2B) fuera de un link también es un teléfono: el lookbehind de TELEFONO lo deja pasar.
+TELEFONO_TRAS_SIGNO = re.compile(
+    r"(?:[:=#]|%2B|%3A|%3D)\s*((?:\+|%2B)?\(?\d(?:(?:[ \-./_\u00b7]|\)\s?|\s?\()?\d){9,14})(?![\w])",
+    re.IGNORECASE,
+)
 # Con espacios alrededor de la arroba ("ana @ example.test") o con la arroba codificada en un link (%40).
-MAIL = re.compile(r"[A-Za-z0-9._+-]+(?:%(?!40)[0-9A-Fa-f]{2}[A-Za-z0-9._+-]*)*\s?(?:@|%40)\s?([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})(?![A-Za-z0-9-])")
+MAIL = re.compile(r"[\w.+-]+(?:%(?!40)[0-9A-Fa-f]{2}[\w.+-]*)*\s?(?:@|%40)\s?([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})(?![A-Za-z0-9-])")
 DOMINIOS_DE_EJEMPLO = {"example.com", "example.org", "example.net", "example.test"}
 CLAVE = re.compile(
     r"(ntn_[A-Za-z0-9]{20,}|secret_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
@@ -78,7 +84,7 @@ TELEFONO_CON_CONTEXTO = re.compile(
 # Un mail disfrazado: at y dot entre corchetes en vez de la arroba y el punto, "arroba" y "punto" en palabras,
 # la arroba de ancho completo. El " at " suelto no cuenta (es inglés corriente); con corchetes o paréntesis sí.
 MAIL_DISFRAZADO = re.compile(
-    r"[A-Za-z0-9._%+-]+\s*(?:[\[({]\s*(?:at|arroba)\s*[\])}]|\sarroba\s|\uff20)\s*"
+    r"[\w.%+-]+\s*(?:[\[({]\s*(?:at|arroba)\s*[\])}]|\sarroba\s|\uff20)\s*"
     r"([A-Za-z0-9-]+(?:\s*(?:\.|[\[({]\s*(?:dot|punto)\s*[\])}]|\spunto\s|\sdot\s)\s*[A-Za-z0-9-]+)+)",
     re.IGNORECASE,
 )
@@ -150,6 +156,7 @@ def nombres_vetados_en(linea, huellas):
 
 ENV_PUBLICADO = re.compile(r"(?:^|/)(?:\.env(?:\.(?!example$)[^/]+)?|[^/]+\.env)$")
 SOLO_HUELLAS = re.compile(r"^[0-9a-f]{16}$")
+LINEA_HUELLA = re.compile(r"^[\s\"'\-*\[]*[0-9a-f]{16}[\s\"',\]]*$")
 
 
 def hallazgos_en(linea, huellas):
@@ -164,6 +171,10 @@ def hallazgos_en(linea, huellas):
         digitos = _digitos(m.group(1).upper().replace("%2B", "+"))
         if not INVENTADOS.match(digitos):
             tipos.append(f"un teléfono en un link (termina en {digitos[-2:]})")
+    for m in TELEFONO_TRAS_SIGNO.finditer(linea):
+        digitos = _digitos(m.group(1).upper().replace("%2B", "+"))
+        if 10 <= len(digitos) <= 15 and not INVENTADOS.match(digitos):
+            tipos.append(f"un teléfono pegado a un signo (termina en {digitos[-2:]})")
     for m in TELEFONO_CON_CONTEXTO.finditer(linea):
         tipos.append(f"un teléfono local (termina en {_digitos(m.group(1))[-2:]})")
     for m in MAIL.finditer(linea):
@@ -201,7 +212,10 @@ def medir(raiz):
             no_pude.append(f"{ruta}: no lo pude leer como texto UTF-8, así que no sé qué trae")
             continue
         lineas = [x.strip() for x in texto.splitlines() if x.strip()]
-        if lineas and all(SOLO_HUELLAS.match(x.lower()) for x in lineas):
+        # R7-B-04: un encabezado, comentarios o un JSON alrededor no la vuelven otra cosa: tres o más
+        # líneas que son una huella (con comillas, coma o guion de lista) ya son una lista de huellas.
+        n_huellas = sum(1 for x in lineas if LINEA_HUELLA.match(x.lower()))
+        if lineas and (n_huellas >= 3 or all(SOLO_HUELLAS.match(x.lower()) for x in lineas)):
             hallazgos.append(f"{ruta} es una lista de huellas (16 hex por línea): las huellas de nombres no se publican")
         for n, linea in enumerate(texto.splitlines(), 1):
             for tipo in hallazgos_en(linea, huellas):
@@ -254,6 +268,22 @@ CONTROLES = [
      reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. ana.perez" + "@" + "gmail.com"), ENCONTRE),
     ("una clave de Notion",
      reemplazar("AGENTS.md", "2 pasos.", "2 pasos. ntn_" + "a1B2c3D4" * 4), ENCONTRE),
+    ("un teléfono pegado a «WhatsApp:» sin espacio",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. WhatsApp:549351" + "5551234"), ENCONTRE),
+    ("un teléfono pegado a «Celular:»",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. Celular:+54 9 351 " + "555 1234"), ENCONTRE),
+    ("un teléfono en un id=",
+     reemplazar("AGENTS.md", "2 pasos.", "2 pasos. contacto id=549351" + "5551234"), ENCONTRE),
+    ("un teléfono después de un #",
+     reemplazar("AGENTS.md", "2 pasos.", "2 pasos. Ficha #549351" + "5551234"), ENCONTRE),
+    ("un teléfono con el + codificado fuera de un link",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. %2B549351" + "5551234"), ENCONTRE),
+    ("un mail real con tilde antes de la arroba",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. josé.pérez" + "@" + "gmail.com"), ENCONTRE),
+    ("el número inventado pegado a «:» no es un teléfono real",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. WhatsApp:+54911" + "00000000"), LIMPIO),
+    ("una hora pegada a «:» no es un teléfono",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. A las 10:30 del 14/12."), LIMPIO),
     ("un teléfono real adentro de un link de wa.me",
      reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. https://wa.me/549351" + "5551234"), ENCONTRE),
     ("un teléfono real en el ?phone= de un link",
@@ -376,6 +406,12 @@ CONTROLES = [
      _escribir_bytes("skills/eteros/.env", b""), ENCONTRE),
     ("un archivo que es solo huellas de nombres",
      _escribir_bytes("verificar/nombres-vetados.txt", ("0123456789abcdef\n" + "fedcba9876543210\n").encode()), ENCONTRE),
+    ("una lista de huellas con encabezado y comentarios",
+     _escribir_bytes("verificar/vetados.json", ('{"huellas": [\n  "0123456789abcdef",\n  "fedcba9876543210",\n  "00112233445566aa"\n]}\n').encode()),
+     ENCONTRE),
+    ("una lista de huellas con un título arriba",
+     _escribir_bytes("verificar/vetados.md", ("# Nombres\n\n- 0123456789abcdef\n- fedcba9876543210\n- 00112233445566aa\n").encode()),
+     ENCONTRE),
     ("un .env.example no cuenta",
      _escribir_bytes("skills/eteros/.env.example", b"NOTION_TOKEN=\n"), LIMPIO),
     ("una fecha con barras, una mención con arroba y un punto medio entre versiones no cuentan",

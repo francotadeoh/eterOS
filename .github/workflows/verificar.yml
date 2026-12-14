@@ -1,11 +1,11 @@
-# Corre la verificación pública en cada PR y en cada push a main.
+# Corre la verificación pública en cada PR y en cada push, a cualquier rama (R7-B-02: una rama
+# sin PR también se instala si alguien pega su URL).
 # Es la misma que corrés a mano con verificar/verificar.sh: si acá da rojo, allá también.
 name: Verificar
 
 on:
   pull_request:
   push:
-    branches: [main]
 
 permissions:
   contents: read
