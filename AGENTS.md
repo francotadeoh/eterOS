@@ -40,7 +40,8 @@ _build/verificar.sh         # la privada: solo en la máquina del dueño del rep
 **La pública** mira lo que se puede mirar sin datos de nadie: referencias rotas (links y rutas a
 archivos que no están publicados, permisos del `.gitignore` para cosas que no existen), formato de
 los skills (frontmatter, `name` igual a la carpeta, `description` dentro del largo) y de
-`NOVEDADES.md`, y contradicciones entre archivos (un título que dice "las tres reglas" y enumera
+`NOVEDADES.md` (incluida la versión: las dos líneas tienen que coincidir), privacidad (nada publicado
+trae un teléfono, un mail que no sea de ejemplo ni algo con forma de clave), y contradicciones entre archivos (un título que dice "las tres reglas" y enumera
 cuatro, un resumen que cambia el título de lo que resume, "recorre 8 pasos" contra los pasos que
 tiene el método). Corre en cada PR desde `.github/workflows/verificar.yml`: **un PR en rojo no se
 mergea.** Si clonaste desde GitHub, esta es la única que tenés, y alcanza para editar.

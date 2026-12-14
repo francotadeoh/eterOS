@@ -140,6 +140,7 @@ INSTANCIA_SANA = {
         "  Skill de ejemplo para los controles negativos.\n"
         "---\n\n"
         "# Ejemplo\n\n"
+        "> **Versión de este método: v1.1.**\n\n"
         "## Paso 0 · Elegir\n\n"
         "## Paso 1 · Arrancar\n\nLeé `referencias/las-tres-reglas.md`.\n\n"
         "## Paso 2 · Cerrar\n"

@@ -10,6 +10,10 @@ Por cada carpeta de skills/:
 Y en NOVEDADES.md:
   - al menos una versión, con títulos `## vX.Y — mes año`
   - de la más nueva a la más vieja, sin repetidas (lo de arriba es lo último: así se lee)
+
+Y la versión (AGENTS.md, "Sacar una versión"): la línea "Versión de este método: vX.Y" de
+skills/eteros/SKILL.md dice lo mismo que el título de arriba de NOVEDADES.md. Si difieren, el aviso
+de versión nueva no salta nunca o salta para siempre en todas las instalaciones.
 """
 
 import re
@@ -119,6 +123,31 @@ def _medir_novedades(raiz, publicados):
     return (ENCONTRE if hallazgos else LIMPIO), hallazgos
 
 
+LINEA_VERSION = re.compile(r"Versión de este método:\s*v(\d+)\.(\d+)(?:\.(\d+))?")
+
+
+def _medir_version(raiz, publicados):
+    """Las dos líneas de una versión dicen lo mismo."""
+    ruta = "skills/eteros/SKILL.md"
+    if ruta not in publicados or "NOVEDADES.md" not in publicados:
+        return LIMPIO, []  # lo que falte ya lo dicen las otras dos mediciones
+    skill, novedades = leer(raiz, ruta), leer(raiz, "NOVEDADES.md")
+    if skill is None or novedades is None:
+        return NO_PUDE, ["no pude leer SKILL.md o NOVEDADES.md para comparar la versión"]
+    m = LINEA_VERSION.search(skill)
+    if not m:
+        return ENCONTRE, [f"{ruta} no tiene la línea «Versión de este método: vX.Y»: el aviso de versión no tiene contra qué comparar"]
+    arriba = next((VERSION.match(l) for l in novedades.splitlines() if VERSION.match(l)), None)
+    if not arriba:
+        return LIMPIO, []  # NOVEDADES sin versiones ya lo marca _medir_novedades
+    v_skill = tuple(int(x or 0) for x in m.groups())
+    v_nov = tuple(int(x or 0) for x in arriba.groups())
+    if v_skill != v_nov:
+        fmt = lambda v: "v" + ".".join(str(x) for x in (v if v[2] else v[:2]))
+        return ENCONTRE, [f"{ruta} dice {fmt(v_skill)} y NOVEDADES.md arranca con {fmt(v_nov)}: tienen que coincidir"]
+    return LIMPIO, []
+
+
 def medir(raiz):
     publicados = archivos_publicados(raiz)
     if publicados is None:
@@ -126,7 +155,8 @@ def medir(raiz):
     publicados = set(publicados)
     e1, h1 = _medir_skills(raiz, publicados)
     e2, h2 = _medir_novedades(raiz, publicados)
-    return peor(e1, e2), h1 + h2
+    e3, h3 = _medir_version(raiz, publicados)
+    return peor(peor(e1, e2), e3), h1 + h2 + h3
 
 
 CONTROLES = [
@@ -153,6 +183,11 @@ CONTROLES = [
      reemplazar("NOVEDADES.md", "## v1.1 — septiembre 2026", "## v1.0 — septiembre 2026"), ENCONTRE),
     ("NOVEDADES con un título fuera de formato",
      reemplazar("NOVEDADES.md", "## v1.1 — septiembre 2026", "## Versión 1.1"), ENCONTRE),
+    ("la versión de SKILL.md no coincide con la de arriba de NOVEDADES",
+     reemplazar("skills/eteros/SKILL.md", "Versión de este método: v1.1.", "Versión de este método: v1.0."),
+     ENCONTRE),
+    ("SKILL.md sin la línea de versión",
+     reemplazar("skills/eteros/SKILL.md", "> **Versión de este método: v1.1.**\n", ""), ENCONTRE),
     ("sin skills/ no hay qué mirar", borrar("skills"), NO_PUDE),
 ]
 
