@@ -76,6 +76,11 @@ COMPARTIDO_OK = ("privado", "personas", "organizacion")
 NIVELES = ("view", "interact", "admin", "owner", "self")
 # Lo que es de todos: lo escribe solo el dueño del negocio (en las reglas, «owner»).
 DE_TODOS = ("nucleo", "negocio", "frenos", "objetivos")
+# R5-H-04: lista BLANCA de las rutas que el método declara. Una regla con write sobre cualquier otra
+# ruta (un comodín, "**", "", "{doc}", "./areas", "areas/{otro}/{self}") no la entiende nadie y puede
+# abrir de más: es un hallazgo, no un verde.
+RUTAS_CONOCIDAS = ("nucleo", "negocio", "frenos", "objetivos", "socios", "socios/{self}", "areas",
+                   "areas/{self}", "procesos", "procesos/{self}")
 
 
 def _frontmatter(texto):
@@ -308,6 +313,12 @@ def _medir_acceso(nucleo):
         if escribe == "view":
             estado = ENCONTRE
             hallazgos.append(f"la regla de «{camino}» deja escribir a quien solo puede ver (control 6)")
+        normal = str(camino).strip().lower()
+        if normal not in RUTAS_CONOCIDAS and escribe is not None and escribe != "owner":
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir con «{escribe}» una ruta que el método no "
+                             "declara: una ruta desconocida o un comodín puede abrir de más (control 6)")
+            continue
         # «/negocio» es «negocio»: la barra de adelante no puede esconder la tabla.
         tabla = str(camino).strip().lstrip("/").split("/")[0].strip().lower()
         propia = "{self}" in str(camino)
@@ -574,6 +585,18 @@ CONTROLES = [
      _nucleo(lambda n: n["acceso"]["reglas"][0].update(read="cualquiera")), ENCONTRE),
     ("control 6: un Núcleo exportado sin decir quién lo ve no es un verde",
      _nucleo(lambda n: n.pop("acceso")), NO_PUDE),
+    ("control 6: una regla con write sobre la ruta '*', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": '*', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: una regla con write sobre la ruta '**', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": '**', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: una regla con write sobre la ruta '', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": '', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: una regla con write sobre la ruta '{doc}', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": '{doc}', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: una regla con write sobre la ruta './areas', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": './areas', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: una regla con write sobre la ruta 'areas/{otro}/{self}', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": 'areas/{otro}/{self}', "read": "view", "write": "interact"})), ENCONTRE),
     ("control 6, sano: una herramienta sin reglas por fila, compartida con la organización",
      _nucleo(lambda n: n["acceso"].pop("reglas")), LIMPIO),
 ]

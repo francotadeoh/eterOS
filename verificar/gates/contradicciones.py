@@ -13,6 +13,7 @@ Mira cuatro cosas, todas determinísticas:
      sin saltos ni repetidos.
 """
 
+import json
 import os
 import re
 
@@ -165,10 +166,67 @@ def medir(raiz):
             if declarado != reales:
                 hallazgo(f"{ruta}:{n} dice {declarado} pasos y {METODO} tiene {reales}")
 
+    # 5 (R5-H-03): las reglas de la página del Núcleo que el método manda declarar son la única barrera
+    # que impide pisar lo de otro socio. Se miden con la misma vara que el Núcleo exportado.
+    if REGLAS_NUCLEO in lineas_de:
+        texto = leer(raiz, REGLAS_NUCLEO) or ""
+        bloque = next((b for b in re.findall(r"```json\s*\n(.*?)```", texto, re.S) if '"rules"' in b), None)
+        if bloque is None:
+            hallazgo(f"{REGLAS_NUCLEO}: no encuentro el bloque JSON con las reglas de la página del Núcleo")
+        else:
+            try:
+                reglas = json.loads(bloque)["db"]["rules"]
+            except (ValueError, KeyError, TypeError) as e:
+                return NO_PUDE, hallazgos + [f"{REGLAS_NUCLEO}: las reglas del Núcleo no se pueden leer ({e})"]
+            from equipo_instalaciones import _medir_acceso
+            e_acc, h_acc = _medir_acceso({"acceso": {"compartido": "organizacion", "reglas": reglas}})
+            if e_acc == NO_PUDE:
+                return NO_PUDE, hallazgos + h_acc
+            for h in h_acc:
+                hallazgo(f"{REGLAS_NUCLEO}: {h}")
+            caminos = {str(r.get("path", "")).strip() for r in reglas if isinstance(r, dict)}
+            for falta in ("nucleo", "socios/{self}", "areas", "areas/{self}"):
+                if falta not in caminos:
+                    hallazgo(f"{REGLAS_NUCLEO}: las reglas no declaran «{falta}»: vale lo de fábrica")
+
     return estado, hallazgos
 
 
+REGLAS_NUCLEO = "skills/eteros/referencias/conectar-la-fuente-de-verdad.md"
+REGLAS_SANAS = (
+    '{"db": {"rules": [\n'
+    '  {"path": "nucleo", "read": "view", "write": "owner"},\n'
+    '  {"path": "socios", "read": "view", "write": "owner"},\n'
+    '  {"path": "socios/{self}", "read": "view", "write": "interact"},\n'
+    '  {"path": "areas", "read": "view", "write": "self"},\n'
+    '  {"path": "areas/{self}", "read": "view", "write": "interact"}\n'
+    ']}, "user": {}}\n'
+)
+
+
+def _con_reglas(reglas_json):
+    def fabricar(raiz):
+        p = os.path.join(raiz, REGLAS_NUCLEO)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("# Conectar\n\nLas reglas:\n\n```json\n" + reglas_json + "```\n")
+    return fabricar
+
+
 CONTROLES = [
+    ("las reglas sanas del Núcleo dan limpio", _con_reglas(REGLAS_SANAS), LIMPIO),
+    ("las reglas del Núcleo dejan escribir lo de todos a cualquiera",
+     _con_reglas(REGLAS_SANAS.replace('"nucleo", "read": "view", "write": "owner"', '"nucleo", "read": "view", "write": "interact"')),
+     ENCONTRE),
+    ("las reglas del Núcleo dejan escribir el área de cualquiera",
+     _con_reglas(REGLAS_SANAS.replace('"areas", "read": "view", "write": "self"', '"areas", "read": "view", "write": "interact"')),
+     ENCONTRE),
+    ("las reglas del Núcleo con un comodín",
+     _con_reglas(REGLAS_SANAS.replace('"user": {}', '"user": {}').replace(']}, "user"', ',\n  {"path": "*", "read": "view", "write": "interact"}\n]}, "user"')),
+     ENCONTRE),
+    ("las reglas del Núcleo sin la regla del área propia",
+     _con_reglas(REGLAS_SANAS.replace(',\n  {"path": "areas/{self}", "read": "view", "write": "interact"}', '')), ENCONTRE),
+    ("el archivo sin el bloque de reglas", _con_reglas("no hay rules acá\n"), ENCONTRE),
     ("la instancia sana da limpio", sin_cambios, LIMPIO),
     ("el título dice tres y la lista tiene cuatro",
      reemplazar("README.md", "3. **Un solo dueño por dato.**\n",
