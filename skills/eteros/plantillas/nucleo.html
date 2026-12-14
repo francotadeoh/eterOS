@@ -46,6 +46,8 @@ pre{white-space:pre-wrap;font:inherit;margin:8px 0 0}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lista=a=>Array.isArray(a)&&a.length?'<ul>'+a.map(x=>'<li>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</li>').join('')+'</ul>':'';
+// es_dueno llega como «sí»/«no» (plantillas/equipo.md) o como booleano: «no» no es un dueño.
+const esDueno=v=>v===true||['sí','si','yes','true'].includes(String(v??'').trim().toLowerCase());
 const firma=d=>d&&d.escrito_por?'<div class="mut">Escrito por '+esc(d.escrito_por)+(d.actualizado?' · '+esc(d.actualizado):'')+'</div>':'';
 let datos={nucleo:{},socios:[],areas:[]};
 function pintar(){
@@ -59,7 +61,7 @@ function pintar(){
   if(f){$('frenos').className='card';$('frenos').innerHTML=lista(f.lista)+firma(f);}
   const areas=Object.fromEntries(datos.areas.map(a=>[a.data.dueno,a.data]));
   $('socios').innerHTML=datos.socios.length?datos.socios.map(s=>{const d=s.data,a=areas[d.socio];
-    return '<div class="card"><h3>'+esc(d.socio)+(d.es_dueno?' · dueño':'')+'</h3><div class="mut">'+esc(d.area||'área sin decir')+' · '+esc(d.rol||'')+'</div>'+lista(d.proyectos)+
+    return '<div class="card"><h3>'+esc(d.socio)+(esDueno(d.es_dueno)?' · dueño':'')+'</h3><div class="mut">'+esc(d.area||'área sin decir')+' · '+esc(d.rol||'')+'</div>'+lista(d.proyectos)+
     (a?'<h3 style="margin-top:12px">Auditoría</h3><pre>'+esc(a.auditoria||'')+'</pre>'+(a.hoja_de_ruta?'<h3 style="margin-top:12px">Hoja de ruta</h3>'+lista(a.hoja_de_ruta):'')+
     (a.procesos&&a.procesos.length?'<h3 style="margin-top:12px">Procesos</h3><ul>'+a.procesos.map(p=>'<li>'+esc(p.proceso)+((p.depende_de||[]).length?' <span class="tag">depende de '+esc(p.depende_de.join(', '))+'</span>':'')+((p.impacta_a||[]).length?' <span class="tag">impacta a '+esc(p.impacta_a.join(', '))+'</span>':'')+'</li>').join('')+'</ul>':'')+firma(a):'<p class="mut">Todavía no publicó su área.</p>')+'</div>';}).join(''):'<p class="mut">Todavía no hay socios cargados.</p>';
   const cruces=[];datos.areas.forEach(a=>(a.data.procesos||[]).forEach(p=>{(p.depende_de||[]).forEach(x=>cruces.push(a.data.area+' depende de '+x+': '+p.proceso));(p.impacta_a||[]).forEach(x=>cruces.push(a.data.area+' impacta a '+x+': '+p.proceso));}));

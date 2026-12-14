@@ -145,6 +145,24 @@ def _texto(valor):
     return (valor or "").strip().lower() if isinstance(valor, str) else ""
 
 
+# es_dueno llega como lo escribió quien instaló (plantillas/equipo.md dice «sí | no») o como un
+# booleano si la herramienta lo guardó así. Las dos formas valen; «no» no es un dueño.
+SI_DUENO = ("sí", "si", "yes", "true")
+NO_DUENO = ("no", "false")
+
+
+def _es_dueno(valor):
+    """True si es el dueño, False si no lo es, None si el valor no dice ni una cosa ni la otra."""
+    if isinstance(valor, bool):
+        return valor
+    texto = _texto(valor)
+    if texto in SI_DUENO:
+        return True
+    if texto in NO_DUENO or valor is None:
+        return False
+    return None
+
+
 def _medir_nucleo(nucleo, conectadas):
     estado, hallazgos = LIMPIO, []
     for t in TABLAS:
@@ -156,7 +174,15 @@ def _medir_nucleo(nucleo, conectadas):
             estado = ENCONTRE
             hallazgos.append(f"el Núcleo tiene {n} de «{t}»: tiene que haber exactamente uno")
     socios = {_texto(s.get("socio")): s for s in nucleo["socios"]}
-    duenos = [s for s in nucleo["socios"] if s.get("es_dueno") is True]
+    duenos = []
+    for s in nucleo["socios"]:
+        es = _es_dueno(s.get("es_dueno"))
+        if es is None:
+            estado = ENCONTRE
+            hallazgos.append(f"el socio «{s.get('socio')}» tiene es_dueno «{s.get('es_dueno')}»: "
+                             "tiene que ser sí o no")
+        elif es:
+            duenos.append(s)
     if len(duenos) != 1:
         estado = ENCONTRE
         hallazgos.append(f"hay {len(duenos)} socios marcados como dueño: tiene que haber uno")
@@ -486,6 +512,12 @@ CONTROLES = [
     ("dos áreas y ninguna dependencia marcada", _nucleo(_sin_cruces), ENCONTRE),
     ("dos socios marcados como dueño",
      _nucleo(lambda n: n["socios"][1].update(es_dueno=True)), ENCONTRE),
+    ("es_dueno con «sí» y «no», como lo escribe la plantilla, da limpio",
+     _nucleo(lambda n: (n["socios"][0].update(es_dueno="sí"), n["socios"][1].update(es_dueno="no"))), LIMPIO),
+    ("es_dueno «no» no es un dueño: «no» y «no» es ningún dueño",
+     _nucleo(lambda n: (n["socios"][0].update(es_dueno="no"), n["socios"][1].update(es_dueno="no"))), ENCONTRE),
+    ("es_dueno con un valor que no es sí ni no",
+     _nucleo(lambda n: n["socios"][1].update(es_dueno="a veces")), ENCONTRE),
     ("conectada sin haber leído (sin fecha)",
      _escribir("maquinas/socio-b/equipo.md",
                _equipo("Beto", "Producción", "socio", "no").replace("conexion_comprobada: 2026-12-11", "conexion_comprobada:")),
