@@ -124,7 +124,7 @@ _build/control-negativo-verificar.sh
 | `_build/control-negativo-verificar.sh` | el control negativo del agregador. Se corre a mano, sobre una copia |
 | `_build/verificar.sh` | corre todos los privados y devuelve un estado |
 | `_build/RUNBOOK.md`, `_build/INVENTARIO.md` | cómo se construyó esto |
-| `~/.claude/eteros/DEUDA-DE-PRODUCTO.md` | **el dueño único de la deuda.** Fuera del repo, a propósito: tiene notas de operación que no van a un repo público |
+| `~/.claude/eteros/DEUDA-DE-PRODUCTO.md` | **el dueño único de la deuda.** Fuera del repo, a propósito: tiene notas de operación que no van a un repo público. Si ese archivo no existe (por ejemplo en una sesión en la nube), la deuda va en la descripción del PR |
 | `~/.claude/eteros/GOAL-*.md` | los GOAL de cada sesión de trabajo sobre el repo |
 | `~/.claude/eteros/` (el resto) | **una instancia instalada**, la del dueño del repo. No es el repo: es un eterOS andando |
 | `~/.claude/skills/` | **el sistema vivo.** Lo que corre de verdad cuando alguien escribe "instalá eterOS" en esta máquina |
@@ -188,7 +188,8 @@ determinístico y no falla contra un caso malo conocido. Un gate es un `.py` con
 2. **Grepealo en `skills/` entero antes de aplicarlo.** El error que originó `V4`: aplicar un cambio
    mirando solo el archivo que se tocaba, mientras otro archivo lo contradecía.
 3. **Corré su verificación y su control negativo.**
-4. **Anotalo en `DEUDA-DE-PRODUCTO.md` en el mismo turno en que lo cerrás.**
+4. **Anotalo en `DEUDA-DE-PRODUCTO.md` en el mismo turno en que lo cerrás.** Si ese archivo no
+   existe (por ejemplo en una sesión en la nube), la deuda va en la descripción del PR.
 5. **Cerrá la vuelta solo con `verificar/verificar.sh` en verde** (y `_build/verificar.sh`, si
    estás en la máquina del dueño). Con un PR, el verde de GitHub es el mismo que el tuyo.
 
