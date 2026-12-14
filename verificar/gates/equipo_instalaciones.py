@@ -42,6 +42,9 @@ Qué mira, y por qué cada cosa es un rojo:
     la carpeta de la sesión: si no, la sesión siguiente arranca de cero (control 5).
   - el Núcleo no está abierto a cualquiera con el link, y ninguna regla deja escribir a quien
     solo puede ver: quien no tiene acceso no ve ni cambia nada (control 6).
+  - lo que es de todos (negocio, frenos, objetivos) lo escribe solo el dueño: ninguna regla lo
+    abre a otro nivel que owner, y su escrito_por es el socio marcado como dueño. Un área solo se
+    escribe con {self}: ninguna regla deja escribir el área de cualquiera (control 6).
 
 El control 3 (quien no es de la organización no recibe los skills) no se puede mirar desde
 archivos: es una prueba en la organización, y se anota aparte.
@@ -70,6 +73,8 @@ CAMPOS_EQUIPO = ("instalacion", "nucleo", "conexion", "socio", "area", "rol")
 PASOS_COWORK = ("area", "frenos", "auditoria", "procesos", "hoja_de_ruta", "operar")
 COMPARTIDO_OK = ("privado", "personas", "organizacion")
 NIVELES = ("view", "interact", "admin", "owner", "self")
+# Lo que es de todos: lo escribe solo el dueño del negocio (en las reglas, «owner»).
+DE_TODOS = ("nucleo", "negocio", "frenos", "objetivos")
 
 
 def _frontmatter(texto):
@@ -155,6 +160,14 @@ def _medir_nucleo(nucleo, conectadas):
     if len(duenos) != 1:
         estado = ENCONTRE
         hallazgos.append(f"hay {len(duenos)} socios marcados como dueño: tiene que haber uno")
+    else:
+        dueno = _texto(duenos[0].get("socio"))
+        for t in UNA_SOLA:
+            for fila in nucleo[t]:
+                if _texto(fila.get("escrito_por")) and _texto(fila.get("escrito_por")) != dueno:
+                    estado = ENCONTRE
+                    hallazgos.append(f"«{t}» lo escribió «{fila.get('escrito_por')}», que no es el dueño: "
+                                     "lo que es de todos lo escribe solo el dueño (control 6)")
     areas = {}
     for a in nucleo["areas"]:
         nombre = _texto(a.get("area"))
@@ -260,9 +273,19 @@ def _medir_acceso(nucleo):
             elif nivel is not None and nivel not in NIVELES:
                 estado = ENCONTRE
                 hallazgos.append(f"la regla de «{camino}» tiene {campo} «{nivel}», que no es un nivel conocido")
-        if r.get("write") == "view":
+        escribe = r.get("write")
+        if escribe == "view":
             estado = ENCONTRE
             hallazgos.append(f"la regla de «{camino}» deja escribir a quien solo puede ver (control 6)")
+        tabla = str(camino).split("/")[0].strip().lower()
+        if tabla in DE_TODOS and escribe is not None and escribe != "owner":
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir lo que es de todos con «{escribe}»: "
+                             "eso lo escribe solo el dueño (control 6)")
+        if tabla == "areas" and "{self}" not in str(camino) and escribe is not None and escribe != "self":
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir el área de otro con «{escribe}»: "
+                             "un área la escribe solo su dueño, con {self} (control 6)")
     return estado, hallazgos
 
 
@@ -484,6 +507,12 @@ CONTROLES = [
     ("control 6: una regla deja escribir a quien solo puede ver",
      _nucleo(lambda n: n["acceso"]["reglas"].append({"path": "areas/{self}", "read": "view", "write": "view"})),
      ENCONTRE),
+    ("control 6: una regla deja escribir el Núcleo a quien no es el dueño",
+     _nucleo(lambda n: n["acceso"]["reglas"][0].update(write="interact")), ENCONTRE),
+    ("control 6: una regla deja escribir el área de cualquiera",
+     _nucleo(lambda n: n["acceso"]["reglas"][3].update(write="interact")), ENCONTRE),
+    ("control 6: los frenos los escribió un socio que no es el dueño",
+     _nucleo(lambda n: n["frenos"][0].update(escrito_por="Beto")), ENCONTRE),
     ("control 6: una regla con un nivel que no existe",
      _nucleo(lambda n: n["acceso"]["reglas"][0].update(read="cualquiera")), ENCONTRE),
     ("control 6: un Núcleo exportado sin decir quién lo ve no es un verde",
