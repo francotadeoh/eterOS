@@ -53,3 +53,4 @@
 # Lo que Python deja al correr los gates. Va al final para que pise los ! de arriba.
 __pycache__/
 *.pyc
+verificar/nombres-vetados.local

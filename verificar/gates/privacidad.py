@@ -11,6 +11,19 @@ Mira cada archivo publicado (git ls-files) y marca:
     (sk-ant-), Meta (EAA...), Slack (xoxb-, xoxp-), AWS (AKIA...), OpenAI (sk-proj-, sk-), Google
     (AIza...), Stripe (sk_live_), Mercado Pago (APP_USR-), una clave privada (BEGIN ... PRIVATE KEY)
 
+  - un teléfono local de 8 o 9 dígitos cuando la línea dice que es un teléfono (tel, cel, whatsapp,
+    llamá, escribile al...)
+  - un mail escrito para esquivar filtros: con at y dot entre corchetes en vez de la arroba y el punto, con
+    "arroba" y "punto" en palabras, o con la arroba de ancho completo
+  - el nombre de una persona real, por huella: sha256 (16 hex) de cada secuencia de 1 a 4 palabras,
+    el mismo esquema que usa francOS. Las huellas no viven en el repo (es público y una huella de
+    "nombre apellido" se adivina con un diccionario): vienen del secret ETEROS_NOMBRES_VETADOS en
+    GitHub, o de verificar/nombres-vetados.local (no se publica) cuando corrés a mano. Sin huellas,
+    esa parte no corre y el gate lo dice.
+
+Antes de buscar, cada línea se normaliza: guiones y espacios Unicode pasan a su forma simple y una
+racha de separadores entre dígitos cuenta como uno, así "+54 9 11 – 0000  0000" se lee entero.
+
 Un archivo publicado que no se puede leer como texto (un PDF, un zip, otra codificación) da 2:
 no sé qué trae, y eso no es un verde.
 
@@ -18,8 +31,10 @@ No dice de quién es el dato ni lo copia entero: da archivo, línea y tipo. Un f
 resuelve reescribiendo el ejemplo con la forma inventada (+5491100000000, @example.test).
 """
 
+import hashlib
 import os
 import re
+import unicodedata
 
 from _comun import ENCONTRE, LIMPIO, NO_PUDE, archivos_publicados, correr, leer, reemplazar, sin_cambios
 
@@ -43,6 +58,23 @@ CLAVE = re.compile(
     r"|gh[ousr]_[A-Za-z0-9]{20,}|[sr]k_live_[A-Za-z0-9]{16,}|APP_USR-[A-Za-z0-9-]{20,}"
     r"|-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----)"
 )
+# Un teléfono local (8 o 9 dígitos) solo cuenta si la línea dice que es un teléfono: si no, una
+# cifra o un id darían falsos positivos.
+TELEFONO_CON_CONTEXTO = re.compile(
+    r"\b(?:tel[eé]fono|tel|cel|celular|whatsapp|wsp|wpp|m[oó]vil|llam[aá](?:me|le)?|escrib[ií](?:me|le))\b"
+    r"[^\d\n]{0,20}(\+?\d(?:[ \-.]?\d){7,8})(?![\d])",
+    re.IGNORECASE,
+)
+# Un mail disfrazado: at y dot entre corchetes en vez de la arroba y el punto, "arroba" y "punto" en palabras,
+# la arroba de ancho completo. El " at " suelto no cuenta (es inglés corriente); con corchetes o paréntesis sí.
+MAIL_DISFRAZADO = re.compile(
+    r"[A-Za-z0-9._%+-]+\s*(?:[\[({]\s*(?:at|arroba)\s*[\])}]|\sarroba\s|\uff20)\s*"
+    r"([A-Za-z0-9-]+(?:\s*(?:\.|[\[({]\s*(?:dot|punto)\s*[\])}]|\spunto\s|\sdot\s)\s*[A-Za-z0-9-]+)+)",
+    re.IGNORECASE,
+)
+SEPARADOR_DE_DOMINIO = re.compile(r"\s*(?:\.|[\[({]\s*(?:dot|punto)\s*[\])}]|\spunto\s|\sdot\s)\s*", re.IGNORECASE)
+PALABRA = re.compile(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+")
+ARCHIVO_HUELLAS_LOCAL = os.path.join("verificar", "nombres-vetados.local")
 # Números inventados que se usan a propósito en los ejemplos (forma, no persona).
 INVENTADOS = re.compile(r"^\+?54\s?9?\s?11\s?0000\s?0{4}\d*$|^\+?549?22100000\d{2}$")
 # No hay una lista de binarios que se saltean: un PDF, un zip o un xlsx publicados pueden traer
@@ -55,11 +87,54 @@ def _digitos(s):
     return re.sub(r"\D", "", s)
 
 
+def normalizar_linea(linea):
+    """Guiones y espacios Unicode a su forma simple, dígitos de ancho completo a ASCII, y una
+    racha de separadores (espacio, guion, punto) cuenta como uno."""
+    linea = unicodedata.normalize("NFKC", linea)
+    linea = re.sub(r"[\u00a0\u2000-\u200b\u202f\u205f\u3000]", " ", linea)
+    linea = re.sub(r"[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]", "-", linea)
+    return re.sub(r"(?<=\d)([ \-.])[ \-.]+(?=\d)", r"\1", linea)
+
+
+def _norm_nombre(s):
+    s = unicodedata.normalize("NFD", s.strip().lower())
+    return re.sub(r"\s+", " ", "".join(c for c in s if not unicodedata.combining(c)))
+
+
+def huella_nombre(s):
+    return hashlib.sha256(_norm_nombre(s).encode("utf-8")).hexdigest()[:16]
+
+
+def huellas_vetadas(raiz):
+    """Las huellas vienen del secret (variable de entorno) y del archivo local que no se publica.
+    Las dos solo suman: ninguna puede sacar una."""
+    crudo = os.environ.get("ETEROS_NOMBRES_VETADOS", "")
+    p = os.path.join(raiz, ARCHIVO_HUELLAS_LOCAL)
+    if os.path.isfile(p):
+        with open(p, encoding="utf-8") as f:
+            crudo += "\n" + f.read()
+    return set(re.findall(r"\b[0-9a-f]{16}\b", crudo.lower()))
+
+
+def nombres_vetados_en(linea, huellas):
+    if not huellas:
+        return 0
+    ps = PALABRA.findall(linea)
+    n = 0
+    for i in range(len(ps)):
+        for k in range(1, 5):
+            if i + k <= len(ps) and huella_nombre(" ".join(ps[i:i + k])) in huellas:
+                n += 1
+                break
+    return n
+
+
 def medir(raiz):
     publicados = archivos_publicados(raiz)
     if publicados is None:
         return NO_PUDE, ["no pude listar los archivos publicados (git ls-files falló)"]
     hallazgos, no_pude = [], []
+    huellas = huellas_vetadas(raiz)
     for ruta in publicados:
         if SE_SALTEAN and ruta.lower().endswith(SE_SALTEAN):
             continue
@@ -68,6 +143,7 @@ def medir(raiz):
             no_pude.append(f"{ruta}: no lo pude leer como texto UTF-8, así que no sé qué trae")
             continue
         for n, linea in enumerate(texto.splitlines(), 1):
+            linea = normalizar_linea(linea)
             for m in TELEFONO.finditer(linea):
                 crudo = m.group(0)
                 if 10 <= len(_digitos(crudo)) <= 15 and not INVENTADOS.match(re.sub(r"[\s\-.()]", "", crudo)):
@@ -76,14 +152,26 @@ def medir(raiz):
                 digitos = _digitos(m.group(1).upper().replace("%2B", "+"))
                 if not INVENTADOS.match(digitos):
                     hallazgos.append(f"{ruta}:{n} un teléfono en un link (termina en {digitos[-2:]})")
+            for m in TELEFONO_CON_CONTEXTO.finditer(linea):
+                hallazgos.append(f"{ruta}:{n} un teléfono local (termina en {_digitos(m.group(1))[-2:]})")
             for m in MAIL.finditer(linea):
                 if m.group(1).lower() not in DOMINIOS_DE_EJEMPLO:
                     hallazgos.append(f"{ruta}:{n} un mail de @{m.group(1).lower()}")
+            for m in MAIL_DISFRAZADO.finditer(linea):
+                dominio = SEPARADOR_DE_DOMINIO.sub(".", m.group(1)).lower()
+                if "." in dominio and dominio not in DOMINIOS_DE_EJEMPLO:
+                    hallazgos.append(f"{ruta}:{n} un mail disfrazado de @{dominio}")
+            if nombres_vetados_en(linea, huellas):
+                hallazgos.append(f"{ruta}:{n} el nombre de una persona real (por huella)")
             for m in CLAVE.finditer(linea):
                 hallazgos.append(f"{ruta}:{n} algo con forma de clave ({m.group(0)[:4]}…)")
     if no_pude:
         return NO_PUDE, hallazgos + no_pude
-    return (ENCONTRE if hallazgos else LIMPIO), hallazgos
+    estado = ENCONTRE if hallazgos else LIMPIO
+    if not huellas:  # no es un 2: lo demás sí se midió. Pero no se calla.
+        hallazgos = hallazgos + ["nota: sin huellas de nombres (ETEROS_NOMBRES_VETADOS ni "
+                                 f"{ARCHIVO_HUELLAS_LOCAL}): no revisé nombres de personas"]
+    return estado, hallazgos
 
 
 def _escribir_bytes(ruta, contenido):
@@ -93,6 +181,23 @@ def _escribir_bytes(ruta, contenido):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "wb") as f:
             f.write(contenido)
+    return fabricar
+
+
+def _con_huellas(*nombres):
+    """Un fabricar() que deja el archivo local de huellas con estos nombres (solo para controles)."""
+    def fabricar(raiz):
+        p = os.path.join(raiz, ARCHIVO_HUELLAS_LOCAL)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("\n".join(huella_nombre(x) for x in nombres))
+    return fabricar
+
+
+def _y(*fabricas):
+    def fabricar(raiz):
+        for f in fabricas:
+            f(raiz)
     return fabricar
 
 
@@ -161,6 +266,33 @@ CONTROLES = [
      reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. persona@example.test"), LIMPIO),
     ("un número inventado de ejemplo no cuenta",
      reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. +5491100000000"), LIMPIO),
+    ("un teléfono con guiones Unicode y separadores dobles",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. +54 9 351 \u2013 555\u00a0\u00a0" + "1234"), ENCONTRE),
+    ("un teléfono con dígitos de ancho completo",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. \uff15\uff14\uff19351" + "5551234"), ENCONTRE),
+    ("un teléfono local de 8 dígitos cuando la línea dice tel",
+     reemplazar("AGENTS.md", "2 pasos.", "2 pasos. Tel: 4555-" + "1234"), ENCONTRE),
+    ("un celular local de 9 dígitos con escribile al",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. Escribile al 15 555 " + "1234"), ENCONTRE),
+    ("un número de 8 dígitos sin contexto de teléfono no cuenta",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. Factura 4555-1234 y CUIT de ejemplo"), LIMPIO),
+    ("un mail disfrazado con [at] y [dot]",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. ana.perez [at] gma" + "il [dot] com"), ENCONTRE),
+    ("un mail disfrazado con arroba y punto",
+     reemplazar("AGENTS.md", "2 pasos.", "2 pasos. ana arroba gma" + "il punto com"), ENCONTRE),
+    ("un mail con la arroba de ancho completo",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. ana.perez\uff20gma" + "il.com"), ENCONTRE),
+    ("un mail disfrazado de ejemplo no cuenta",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. ana [at] example [dot] test, y look at this"), LIMPIO),
+    ("un nombre vetado por huella",
+     _y(_con_huellas("Zulema " + "Quiroga"), reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. Hablé con zulema QUIR" + "OGA.")),
+     ENCONTRE),
+    ("un nombre vetado con tilde y en un slug",
+     _y(_con_huellas("Zulema " + "Quiroga"), reemplazar("AGENTS.md", "2 pasos.", "2 pasos. Ver casos/zulema-quir" + "óga.md")),
+     ENCONTRE),
+    ("con huellas cargadas, un nombre que no está vetado no cuenta",
+     _y(_con_huellas("Zulema " + "Quiroga"), reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. Zulema Pérez")),
+     LIMPIO),
     ("una fecha o una versión no son teléfonos",
      reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. 2026-12-14 v1.10.3 paso 12"), LIMPIO),
 ]
