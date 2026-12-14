@@ -221,12 +221,26 @@ borrar algo. El onboarding te deja armar tu propia lista, y esa lista tiene **un
 - **No sirve para** reemplazar tu criterio comercial. Todo lo que es decisión de negocio (precio, a
   quién le hablás, qué ofrecés) se frena y te lo pregunta. Un sistema que itera solo sobre decisiones
   que no puede verificar gira en falso.
-- **No manda mensajes ni publica nada** por su cuenta. Nunca.
+- **No manda mensajes ni publica nada sin tu OK.** Son dos de los frenos con los que arranca, y
+  sacarlos lo decidís vos. Si sumás el bot de WhatsApp para atender consultas, ese bot sí contesta
+  solo, con su propia cuenta y su propio número: es una pieza aparte, y la instalás si querés.
 
 ## Privacidad
 
-Todo vive en **tu máquina**, en `~/.claude/eteros/`. Este repositorio es el instalador: no recibe
-ni un dato tuyo. Si conectás herramientas externas, sus claves quedan en tu equipo.
+Este repositorio es el instalador: **no recibe ni un dato tuyo.** El criterio y el estado del
+sistema viven en tu máquina, en `~/.claude/eteros/`. Las claves de las herramientas que conectás
+quedan en tu computadora.
+
+Pero no todo queda en tu máquina, y es a propósito:
+
+- **Tus objetivos y tu catálogo de procesos quedan en la herramienta conectada.** Los ve quien tenga
+  acceso a esa herramienta, con las reglas de privacidad de esa herramienta.
+- **Si instalan varios socios (modo equipo), el negocio, los frenos y los objetivos van al Núcleo**,
+  compartido con tu organización o con personas con nombre. Lo ve todo el equipo. Nunca se abre a
+  cualquiera con el link.
+- **Si sumás el bot de WhatsApp**, las charlas con tus clientes pasan por la cuenta y el número del
+  bot, no por tu máquina.
+- **Lo que el sistema lee para trabajar pasa por Claude**, como cualquier cosa que le escribís.
 
 ---
 
