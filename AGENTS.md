@@ -212,6 +212,13 @@ primera publicada: si subís una y no la otra, o el aviso no salta nunca, o salt
 **Cuidado con el orden de push:** apenas `NOVEDADES.md` llega a `main`, las instalaciones empiezan a
 avisar. No publiques el título de una versión que todavía no está en `main` entera.
 
+**Volver atrás no es revertir.** Si una versión salió con un error, revertir el commit en `main` no
+le llega a nadie que ya actualizó: el aviso solo salta cuando `main` tiene una versión **más nueva**
+que la instalada, y con el revert `main` vuelve a una más vieja, así que esas instalaciones se quedan
+con el error y sin aviso. La salida es sacar la versión siguiente con el arreglo (si salió la v1.4
+rota, la v1.5 la arregla), con su entrada en `NOVEDADES.md` que diga qué se corrigió: así el aviso
+salta y cada instalación se actualiza a la buena.
+
 ## Dos cosas de la letra
 
 **Se dice "empresarios", nunca "PyME".** Única excepción: citas textuales de otros. Grepealo antes
