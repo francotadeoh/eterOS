@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Núcleo del negocio</title>
+<meta name="claude:search" content="El Núcleo de un negocio con varios socios: una sola página donde vive el negocio, la lista de socios y sus áreas, los frenos, los objetivos del año y la auditoría de cada área con sus procesos. Muestra qué área depende de cuál. Se parece a un tablero de equipo o a un mapa de áreas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#555,#aaa);--line:light-dark(#e4e4e4,#2a2a2a);--mint:light-dark(#b8f5d0,#b8f5d0);--onmint:#0b2a18}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:24px;margin-bottom:12px}h3{font-size:18px}
+header{background:var(--mint);color:var(--onmint);padding:32px 16px}
+header .in,main{max-width:1240px;margin:0 auto}
+header p{margin:8px 0 0;max-width:70ch}
+main{padding:24px 16px 48px;display:grid;gap:32px}
+section{border-top:2px solid var(--ink);padding-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:6px;padding:16px}
+.mut{color:var(--mut);font-size:14px}
+ul{margin:8px 0 0;padding-left:20px}
+.tag{display:inline-block;background:var(--mint);color:var(--onmint);border-radius:4px;padding:0 6px;font-size:13px;margin:2px 4px 2px 0}
+pre{white-space:pre-wrap;font:inherit;margin:8px 0 0}
+#estado{font-size:14px;margin-top:12px}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1 id="titulo">Núcleo del negocio</h1>
+<p>Lo que es de todos se escribe una vez acá. Cada socio publica su área con su nombre, y nadie escribe la de otro.</p>
+<div id="estado">Cargando…</div>
+</div></header>
+<main>
+<section><h2>El negocio</h2><div id="negocio" class="card mut">Todavía no está cargado. Lo carga primero quien responde por el negocio.</div></section>
+<section><h2>Objetivos del año</h2><div id="objetivos" class="card mut">Todavía no están cargados.</div></section>
+<section><h2>Frenos</h2><div id="frenos" class="card mut">Todavía no están cargados.</div></section>
+<section><h2>Socios y áreas</h2><div id="socios" class="grid"></div></section>
+<section><h2>Cómo se cruzan las áreas</h2><div id="cruces" class="mut">Todavía no hay ningún proceso que diga de qué otra área depende.</div></section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lista=a=>Array.isArray(a)&&a.length?'<ul>'+a.map(x=>'<li>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</li>').join('')+'</ul>':'';
+const firma=d=>d&&d.escrito_por?'<div class="mut">Escrito por '+esc(d.escrito_por)+(d.actualizado?' · '+esc(d.actualizado):'')+'</div>':'';
+let datos={nucleo:{},socios:[],areas:[]};
+function pintar(){
+  const n=datos.nucleo.negocio;
+  if(n){$('titulo').textContent=n.nombre?'Núcleo · '+n.nombre:'Núcleo del negocio';
+    $('negocio').className='card';
+    $('negocio').innerHTML=Object.entries(n).filter(([k])=>!['nombre','escrito_por','actualizado'].includes(k)).map(([k,v])=>'<h3>'+esc(k.replace(/_/g,' '))+'</h3><pre>'+esc(Array.isArray(v)?v.join('\n'):v)+'</pre>').join('')+firma(n);}
+  const o=datos.nucleo.objetivos;
+  if(o){$('objetivos').className='card';$('objetivos').innerHTML='<pre>'+esc(o.en_un_anio||'')+'</pre>'+lista(o.numeros)+lista(o.frentes)+firma(o);}
+  const f=datos.nucleo.frenos;
+  if(f){$('frenos').className='card';$('frenos').innerHTML=lista(f.lista)+firma(f);}
+  const areas=Object.fromEntries(datos.areas.map(a=>[a.data.dueno,a.data]));
+  $('socios').innerHTML=datos.socios.length?datos.socios.map(s=>{const d=s.data,a=areas[d.socio];
+    return '<div class="card"><h3>'+esc(d.socio)+(d.es_dueno?' · dueño':'')+'</h3><div class="mut">'+esc(d.area||'área sin decir')+' · '+esc(d.rol||'')+'</div>'+lista(d.proyectos)+
+    (a?'<h3 style="margin-top:12px">Auditoría</h3><pre>'+esc(a.auditoria||'')+'</pre>'+(a.hoja_de_ruta?'<h3 style="margin-top:12px">Hoja de ruta</h3>'+lista(a.hoja_de_ruta):'')+
+    (a.procesos&&a.procesos.length?'<h3 style="margin-top:12px">Procesos</h3><ul>'+a.procesos.map(p=>'<li>'+esc(p.proceso)+((p.depende_de||[]).length?' <span class="tag">depende de '+esc(p.depende_de.join(', '))+'</span>':'')+((p.impacta_a||[]).length?' <span class="tag">impacta a '+esc(p.impacta_a.join(', '))+'</span>':'')+'</li>').join('')+'</ul>':'')+firma(a):'<p class="mut">Todavía no publicó su área.</p>')+'</div>';}).join(''):'<p class="mut">Todavía no hay socios cargados.</p>';
+  const cruces=[];datos.areas.forEach(a=>(a.data.procesos||[]).forEach(p=>{(p.depende_de||[]).forEach(x=>cruces.push(a.data.area+' depende de '+x+': '+p.proceso));(p.impacta_a||[]).forEach(x=>cruces.push(a.data.area+' impacta a '+x+': '+p.proceso));}));
+  if(cruces.length){$('cruces').className='card';$('cruces').innerHTML='<ul>'+cruces.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>';}
+}
+(async()=>{
+  const t=setTimeout(()=>{$('estado').textContent='No pude leer los datos todavía. Si no iniciaste sesión, hacelo y recargá.'},10000);
+  const db=await claude.use('db');
+  if(!db){clearTimeout(t);$('estado').textContent='Para ver el Núcleo hay que iniciar sesión con la cuenta del equipo.';return;}
+  const ok=()=>{clearTimeout(t);$('estado').textContent='Al día.';};
+  const err=e=>{clearTimeout(t);$('estado').textContent='No pude leer una parte del Núcleo.';};
+  db.collection('nucleo').onSnapshot(s=>{datos.nucleo={};s.docs.forEach(d=>datos.nucleo[d.id]=d.data());ok();pintar();},err);
+  db.collection('socios').onSnapshot(s=>{datos.socios=s.docs.map(d=>({id:d.id,data:d.data()}));ok();pintar();},err);
+  db.collection('areas').onSnapshot(s=>{datos.areas=s.docs.map(d=>({id:d.id,data:d.data()}));ok();pintar();},err);
+})();
+}
+</script>
+</body>
+</html>

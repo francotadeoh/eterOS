@@ -9,6 +9,9 @@
 # contra el caso malo conocido, su verde no dice nada.
 #
 # Los gates se descubren solos: cualquier verificar/gates/*.py que no empiece con _ entra.
+#
+# Un gate que declara MIDE = "una instancia" no mide este repo sino lo que le quedó instalado a
+# alguien: acá corren solo sus controles. Contra una instancia se corre aparte, con su ruta.
 
 set -u
 export PYTHONDONTWRITEBYTECODE=1
@@ -41,11 +44,15 @@ fi
 for g in "${gates[@]}"; do
   nombre=$(basename "$g" .py)
 
-  echo "▸ $nombre"
-  python3 "$g" .
-  r=$?
-  [ "$r" -gt 2 ] && r=2
-  peor "$r"
+  if grep -q '^MIDE = "una instancia"' "$g"; then
+    echo "▸ $nombre (mide una instancia: acá corren solo sus controles)"
+  else
+    echo "▸ $nombre"
+    python3 "$g" .
+    r=$?
+    [ "$r" -gt 2 ] && r=2
+    peor "$r"
+  fi
 
   echo "▸ $nombre --controles"
   python3 "$g" --controles
