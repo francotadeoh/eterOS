@@ -283,6 +283,9 @@ def _medir_cowork(fila):
     return estado, hallazgos
 
 
+RUTAS_OBLIGATORIAS = ("nucleo", "socios", "socios/{self}", "areas", "areas/{self}")
+
+
 def _medir_acceso(nucleo):
     acceso = nucleo.get("acceso")
     if not isinstance(acceso, dict):
@@ -299,7 +302,17 @@ def _medir_acceso(nucleo):
         return estado, hallazgos
     if not isinstance(reglas, list):
         return NO_PUDE, hallazgos + ["las reglas del Núcleo no vienen como lista"]
+    # R6-H-01: una herramienta con reglas por fila que no declara una de las cinco rutas del método deja
+    # esa ruta con lo de fábrica, igual que una regla sin `write`. Antes, dejar afuera la regla entera
+    # (o mandar la lista vacía) daba verde.
+    declaradas = {str(r.get("path", "")).strip().lstrip("/").lower() for r in reglas if isinstance(r, dict)}
+    for falta in RUTAS_OBLIGATORIAS:
+        if falta not in declaradas:
+            estado = ENCONTRE
+            hallazgos.append(f"las reglas no declaran «{falta}»: esa ruta queda con lo de fábrica (control 6)")
     for r in reglas:
+        if not isinstance(r, dict):
+            return NO_PUDE, hallazgos + [f"una regla del Núcleo no es un objeto: {r!r}"]
         camino = r.get("path", "?")
         for campo in ("read", "write"):
             nivel = r.get(campo)
@@ -597,6 +610,12 @@ CONTROLES = [
      _nucleo(lambda n: n["acceso"]["reglas"].append({"path": './areas', "read": "view", "write": "interact"})), ENCONTRE),
     ("control 6: una regla con write sobre la ruta 'areas/{otro}/{self}', que el método no declara",
      _nucleo(lambda n: n["acceso"]["reglas"].append({"path": 'areas/{otro}/{self}', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: las reglas no declaran la del núcleo (vale lo de fábrica)",
+     _nucleo(lambda n: n["acceso"].update(reglas=[r for r in n["acceso"]["reglas"] if r.get("path") != "nucleo"])), ENCONTRE),
+    ("control 6: las reglas vienen vacías",
+     _nucleo(lambda n: n["acceso"].update(reglas=[])), ENCONTRE),
+    ("control 6: falta la regla de la fila propia del socio",
+     _nucleo(lambda n: n["acceso"].update(reglas=[r for r in n["acceso"]["reglas"] if r.get("path") != "socios/{self}"])), ENCONTRE),
     ("control 6, sano: una herramienta sin reglas por fila, compartida con la organización",
      _nucleo(lambda n: n["acceso"].pop("reglas")), LIMPIO),
 ]

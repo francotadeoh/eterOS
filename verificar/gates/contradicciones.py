@@ -186,28 +186,30 @@ def medir(raiz):
             if declarado != reales:
                 hallazgo(f"{ruta}:{n} dice {declarado} pasos y {METODO} tiene {reales}")
 
-    # 5 (R5-H-03): las reglas de la página del Núcleo que el método manda declarar son la única barrera
-    # que impide pisar lo de otro socio. Se miden con la misma vara que el Núcleo exportado.
-    if REGLAS_NUCLEO in lineas_de:
-        texto = leer(raiz, REGLAS_NUCLEO) or ""
-        bloque = next((b for b in re.findall(r"```json\s*\n(.*?)```", texto, re.S) if '"rules"' in b), None)
-        if bloque is None:
-            hallazgo(f"{REGLAS_NUCLEO}: no encuentro el bloque JSON con las reglas de la página del Núcleo")
-        else:
+    # 5 (R5-H-03, R6-H-01): las reglas de la página del Núcleo que el método manda declarar son la única
+    # barrera que impide pisar lo de otro socio. Se miden con la misma vara que el Núcleo exportado, y
+    # TODOS los bloques JSON con "rules" de TODOS los .md publicados: un segundo bloque laxo, o uno en
+    # otro archivo, también se lo puede copiar alguien.
+    from equipo_instalaciones import _medir_acceso
+    bloques_de_reglas = 0
+    for ruta in md:
+        texto = leer(raiz, ruta) or ""
+        for k, bloque in enumerate(re.findall(r"```json\s*\n(.*?)```", texto, re.S), 1):
+            if '"rules"' not in bloque:
+                continue
+            bloques_de_reglas += 1
+            donde = f"{ruta} (bloque de reglas {k})"
             try:
                 reglas = json.loads(bloque)["db"]["rules"]
             except (ValueError, KeyError, TypeError) as e:
-                return NO_PUDE, hallazgos + [f"{REGLAS_NUCLEO}: las reglas del Núcleo no se pueden leer ({e})"]
-            from equipo_instalaciones import _medir_acceso
+                return NO_PUDE, hallazgos + [f"{donde}: las reglas del Núcleo no se pueden leer ({e})"]
             e_acc, h_acc = _medir_acceso({"acceso": {"compartido": "organizacion", "reglas": reglas}})
             if e_acc == NO_PUDE:
-                return NO_PUDE, hallazgos + h_acc
+                return NO_PUDE, hallazgos + [f"{donde}: {h}" for h in h_acc]
             for h in h_acc:
-                hallazgo(f"{REGLAS_NUCLEO}: {h}")
-            caminos = {str(r.get("path", "")).strip() for r in reglas if isinstance(r, dict)}
-            for falta in ("nucleo", "socios/{self}", "areas", "areas/{self}"):
-                if falta not in caminos:
-                    hallazgo(f"{REGLAS_NUCLEO}: las reglas no declaran «{falta}»: vale lo de fábrica")
+                hallazgo(f"{donde}: {h}")
+    if REGLAS_NUCLEO in lineas_de and not bloques_de_reglas:
+        hallazgo(f"{REGLAS_NUCLEO}: no encuentro el bloque JSON con las reglas de la página del Núcleo")
 
     if no_pude:
         return NO_PUDE, hallazgos + no_pude
@@ -224,6 +226,9 @@ REGLAS_SANAS = (
     '  {"path": "areas/{self}", "read": "view", "write": "interact"}\n'
     ']}, "user": {}}\n'
 )
+
+
+REGLAS_LAXAS = '{"db": {"rules": [{"path": "nucleo", "read": "view", "write": "interact"}]}}\n'
 
 
 def _con_reglas(reglas_json):
@@ -248,6 +253,14 @@ CONTROLES = [
      ENCONTRE),
     ("las reglas del Núcleo sin la regla del área propia",
      _con_reglas(REGLAS_SANAS.replace(',\n  {"path": "areas/{self}", "read": "view", "write": "interact"}', '')), ENCONTRE),
+    ("las reglas del Núcleo sin la regla de la lista de socios",
+     _con_reglas(REGLAS_SANAS.replace('  {"path": "socios", "read": "view", "write": "owner"},\n', "")), ENCONTRE),
+    ("un segundo bloque de reglas, laxo, debajo del sano",
+     lambda raiz: [_con_reglas(REGLAS_SANAS)(raiz), reemplazar(REGLAS_NUCLEO, "```\n", "```\n\nO si preferís:\n\n```json\n" + REGLAS_LAXAS + "```\n")(raiz)],
+     ENCONTRE),
+    ("un bloque de reglas laxo en otro archivo publicado",
+     lambda raiz: [_con_reglas(REGLAS_SANAS)(raiz), reemplazar("AGENTS.md", "2 pasos.", "2 pasos.\n\n```json\n" + REGLAS_LAXAS + "```\n")(raiz)],
+     ENCONTRE),
     ("el archivo sin el bloque de reglas", _con_reglas("no hay rules acá\n"), ENCONTRE),
     ("la instancia sana da limpio", sin_cambios, LIMPIO),
     ("el título dice tres y la lista tiene cuatro",
