@@ -53,11 +53,11 @@ cuándo** (`escrito_por` y `actualizado`): sin eso no hay forma de saber si algu
 | Tabla | Cuántas filas | Quién la escribe | Qué tiene |
 |---|---|---|---|
 | **Negocio** | **una** | el dueño | lo mismo que `plantillas/negocio.md` (las siete preguntas, en sus palabras), más la conexión |
-| **Socios** | una por socio | cada socio la suya. La lista de los que faltan la anota el dueño en Negocio | nombre, área, rol, sus proyectos, y si es el dueño (**uno solo lo es**). Si instaló en Cowork, además `entorno: cowork`, cómo quedó la conexión y su `estado` (ver *En Cowork*) |
+| **Socios** | una por socio | cada socio la suya, salvo `es_dueno`. La lista de los que faltan la anota el dueño en Negocio | nombre, la cuenta con la que trabaja (ver *Quién es quién*), área, rol, sus proyectos, y si es el dueño (**uno solo lo es**, y lo marca el dueño). Si instaló en Cowork, además `entorno: cowork`, cómo quedó la conexión y su `estado` (ver *En Cowork*) |
 | **Frenos** | **una** | el dueño | la lista de `plantillas/frenos.md`, completa |
 | **Objetivos del negocio** | **una** | el dueño | lo de `plantillas/objetivos-del-negocio.md` |
-| **Áreas** | una por área | **el dueño de esa área** | su dueño, su auditoría, su línea base congelada y su hoja de ruta |
-| **Procesos** | una por proceso | el dueño del área del proceso | las columnas del catálogo, más `area`, `dueno`, `depende_de` e `impacta_a` |
+| **Áreas** | una por área | **el dueño de esa área**; cada subcarpeta, su socio | su dueño, su auditoría, su línea base congelada, su hoja de ruta y una **subcarpeta por cada socio que trabaja adentro** (ver *Dos socios en la misma área*) |
+| **Procesos** | una por proceso | quien hace el proceso: el dueño del área o el socio de esa subcarpeta | las columnas del catálogo, más `area`, `dueno`, `depende_de` e `impacta_a` |
 
 **El dueño es quien responde por el negocio**, y en una organización de Claude suele ser quien la
 administra. Es el único que escribe lo que es de todos: el negocio, los frenos y los objetivos del
@@ -67,6 +67,35 @@ fila de Socios y su área.
 **Un área tiene un solo dueño.** Si dos socios dicen la misma área, uno es el dueño y el otro trabaja
 adentro: sus procesos tienen su nombre, pero la auditoría del área es una. Dos auditorías del mismo
 área son dos verdades sobre lo mismo.
+
+### Dos socios en la misma área
+
+**El que trabaja adentro tiene su subcarpeta en el área**: `<Área> / <su nombre>`, una subpágina o una
+fila hija si la herramienta tiene tablas, que escribe **solo él**. Ahí van sus procesos (con `area` = el
+área y `dueno` = él), su línea base y sus objetivos. La auditoría y la hoja de ruta del área siguen
+siendo una y son del dueño del área: lo que el de adentro quiera cambiar ahí va como propuesta (ver
+*Nadie escribe lo de otro*). En la página de Claude no hace falta crear nada: el documento de área de
+cada socio ya es solo suyo; el de adentro pone el área en `area` y deja la auditoría vacía, porque la
+del área está en el documento de su dueño.
+
+**Quién es el dueño del área lo decide el orden, no se discute en la instalación:** el primero que
+publica la auditoría del área es su dueño. Si el equipo quiere cambiarlo, lo cambia el dueño del
+negocio, en la fila del área.
+
+### Quién es quién
+
+**La identidad sale de la cuenta, no de lo que escribe la persona.** Cada socio se reconoce por la
+cuenta con la que la herramienta del Núcleo lo deja entrar: en la página de Claude, su cuenta de Claude
+(el id de su documento); en una herramienta conectada, el usuario con el que está conectada. Esa
+cuenta es la que va en `cuenta` de su fila de Socios y en `escrito_por` de todo lo que escribe. **Un
+nombre tipeado no identifica a nadie**: si la herramienta no puede decir quién es, se le pregunta el
+nombre, se busca en Socios, y su fila queda con `identidad: sin confirmar` hasta que el dueño la
+confirme. Mientras tanto lee, pero no escribe en el Núcleo.
+
+**`es_dueno` lo marca solo el dueño.** Al abrir el equipo, el dueño anota su propia cuenta en `dueno`
+de la fila de Negocio, que solo escribe él. Un `es_dueno: sí` en una fila de Socios que no coincide con
+ese `dueno` no vale: esa persona se trata como socio, y se le avisa al dueño. Si el negocio cambia de
+dueño, lo cambia el dueño actual en Negocio, nunca el que entra.
 
 ## Qué queda en cada computadora
 
@@ -91,8 +120,12 @@ existe por la misma razón de siempre: un freno tiene que funcionar cuando la co
 Pero ya no es dueña: la escribe el sistema copiando del Núcleo, con fecha, y nadie la edita a mano.
 
 - **Al arrancar cada sesión, se compara.** Si coinciden, no se dice nada.
-- **Si el Núcleo cambió** —el dueño sumó o sacó un freno—, se actualiza la copia y se dice en una
-  línea qué cambió. Nunca en silencio.
+- **Si el Núcleo sumó un freno**, se suma a la copia y se dice en una línea. Sumar nunca afloja nada.
+- **Si en el Núcleo falta un freno que la copia tiene, no se saca todavía.** Sacar un freno afloja lo
+  que el sistema puede hacer, y el Núcleo lo puede editar más de una persona. Se sigue frenando por la
+  suma y se le dice a la persona qué freno falta, quién figura como el último que escribió los frenos
+  (`escrito_por`) y cuándo (`actualizado`). Se saca de la copia recién cuando la persona confirma que
+  lo sacó el dueño. Si `escrito_por` no es el dueño, no se saca y se le avisa al dueño.
 - **Si la copia tiene un freno que el Núcleo no**, frena igual —se frena por la suma, como siempre— y
   se le propone al dueño sumarlo. No se borra de la copia hasta que el dueño decida.
 - **Si el Núcleo no responde**, mandan los de la copia, y se dice que no se pudo comparar.
@@ -124,6 +157,9 @@ dueño crea el negocio**, aunque tenga ganas de adelantar.
 
 ### El dueño abre el equipo
 
+0. **Primero, que se reconozca como dueño.** *"¿Sos quien responde por el negocio? Lo que cargues acá lo
+   leen todos tus socios y no lo pueden cambiar."* Con el sí, su cuenta va a `dueno` de Negocio (ver
+   *Quién es quién*). Con el no, es un socio que llegó antes: no se arma nada, como en la tabla de arriba.
 1. **Paso 1, el onboarding, escrito en el Núcleo.** Las mismas siete preguntas, en sus palabras, en la
    fila de Negocio. No en el disco.
 2. **Los socios y sus áreas.** *"¿Quiénes son los socios, y de qué se ocupa cada uno?"* Su propia fila
@@ -150,7 +186,9 @@ dueño crea el negocio**, aunque tenga ganas de adelantar.
    sumar uno, ver *Los frenos, en modo equipo*.
 4. **Paso 2, la auditoría de su área.** La misma auditoría, recortada a lo que hace él y a lo que pasa
    por su área. En lugar de las siete preguntas, vuelven tres, sobre su área: la 3, la 4 y la 7 del
-   onboarding. El resultado va a su fila de Áreas, con él como dueño. No a `diagnostico.md`.
+   onboarding. El resultado va a su fila de Áreas, con él como dueño. No a `diagnostico.md`. **Si el
+   área ya tiene dueño**, no se hace otra auditoría: se le lee la del área, y lo suyo va a su
+   subcarpeta (ver *Dos socios en la misma área*).
 5. **Paso 5, los procesos de su área**, en la tabla de Procesos, con su área y su nombre. **Y de cada
    uno, dos preguntas más** (si la auditoría ya lo dijo, se le confirma en vez de preguntarlo): *"¿Para hacer esto, esperás algo de otra área?"* (`depende_de`) y *"¿Lo
    que sale de acá le cambia el trabajo a otra área?"* (`impacta_a`). Con las áreas que ya están en
@@ -288,7 +326,7 @@ frenos. Lo que en Claude Code vive en esos archivos, en Cowork vive en dos lugar
 | `estado/version.json` | **su fila de Socios**, en `estado`: `paso`, `actualizado`, `version`, y los dos del aviso de versión nueva, `chequeada_el` y `avisada` |
 | `estado/goals.json` | **la fila de su área**: sus objetivos en `objetivos` y sus rutinas en `rutinas`. Que la instalación cerró lo dice `paso: operar` |
 | `README.md`, al cerrar | **no se escribe.** Lo que dice el README lo dice el Núcleo |
-| `frenos.md`, la copia de trabajo | **no hay copia.** Se leen del Núcleo al arrancar cada sesión, y su fila guarda `frenos_confirmados_el` |
+| `frenos.md`, la copia de trabajo | **no hay copia de trabajo.** Se leen del Núcleo al arrancar cada sesión, y su fila guarda `frenos_confirmados_el` y `frenos_confirmados`: **la lista** de los frenos que confirmó, no solo la fecha |
 
 **Su fila se encuentra por su cuenta.** En la página de Claude es la que lleva su id; si la
 herramienta no sabe quién es, se pregunta el nombre una vez y se busca en Socios.
@@ -318,6 +356,10 @@ siempre.
 **Sin carpeta no hay copia de trabajo, así que si el Núcleo no responde, no se hace nada que pueda
 tocar un freno.** Se para, se dice en una línea y se sigue con lo que no toca ninguno. Es la versión
 de *se frena por la suma* cuando no se puede leer la lista: ante la duda, se frena.
+
+**Si el Núcleo tiene menos frenos que `frenos_confirmados`, se frena por la lista confirmada**, igual
+que en Claude Code: el freno que falta sigue valiendo hasta que la persona confirme que lo sacó el
+dueño. Recién ahí se reescribe `frenos_confirmados`.
 
 ### El proyecto del área
 
@@ -353,3 +395,33 @@ está en el Núcleo.
 prefiere la terminal. Las dos formas leen y escriben el mismo Núcleo. El proyecto es para trabajar; el
 Núcleo, para saber cómo va. Lo que tiene que hacer un socio el primer día está en
 `referencias/guia-del-socio.md`.
+
+### Cómo se actualiza en Cowork
+
+**En Cowork la sesión no puede reemplazar el skill**: no hay `~/.claude/skills/` que tocar, porque el
+método lo subió alguien a la cuenta. Por eso *"actualizá eterOS"* en Cowork no reemplaza nada: dice
+quién sube qué, y después comprueba.
+
+**El aviso de versión nueva es el mismo**, una vez por día y una vez por versión, con `chequeada_el` y
+`avisada` en el `estado` de su fila de Socios en vez de `estado/version.json`. Cambia la línea, porque
+la sesión no puede instalar: *"Salió una versión nueva del sistema (v1.7). La sube quien administra la
+cuenta; cuando esté, decime «actualizá eterOS» y te cuento qué cambió."* Si la sesión no puede leer el
+`NOVEDADES.md` publicado, se calla, igual que en Claude Code.
+
+**Quién sube qué:**
+
+1. **Si el método lo subió la organización**, lo actualiza quien la administra: baja el `.zip` de la
+   versión nueva, armado desde la etiqueta de esa versión (nunca desde una rama), y **reemplaza** el
+   que estaba. Reemplazar, no sumar: dos copias del mismo skill en la cuenta y no se sabe cuál corre.
+   Antes de reemplazar, se guarda el `.zip` anterior: es la vuelta atrás.
+2. **Si lo subió cada socio**, cada uno hace lo mismo en su cuenta, con el mismo `.zip`. Mientras no
+   lo hagan todos, conviven dos versiones del método sobre un solo Núcleo: se dice en el Núcleo y se
+   cierra en el día.
+
+**Después, la sesión comprueba**: lee la línea *"Versión de este método"* del skill que tiene cargado.
+Si dice la nueva, anota `version` y `actualizado` en el `estado` de su fila, y le cuenta las novedades
+desde la que tenía, con las mismas reglas que en Claude Code. Si todavía dice la vieja, no anota nada
+y le dice en una línea que el `.zip` nuevo todavía no llegó a su cuenta.
+
+**El negocio no se toca**, igual que en Claude Code: una actualización no reescribe el Núcleo, ni los
+frenos, ni la fila del área. Lo único que se escribe es el `estado` de su fila.

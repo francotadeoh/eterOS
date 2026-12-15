@@ -284,8 +284,9 @@ Se arma así, y lo hace el sistema, no la persona:
    ```
 
    Los procesos de cada área van adentro de su fila de área, para que la misma regla los cubra. La
-   lista de socios que arma el dueño al abrir el equipo va en `nucleo`; cada socio crea su propia
-   fila cuando instala.
+   lista de socios que arma el dueño al abrir el equipo va en `nucleo`, junto con `dueno`: el id de su
+   propio documento de socio, que es lo único que dice quién es el dueño (un socio puede escribir lo
+   que quiera en su fila, pero no en `nucleo`). Cada socio crea su propia fila cuando instala.
 2. **El dueño la comparte con la organización, con permiso para aportar** (no solo para ver), desde
    el botón de compartir de la página. **Es el único paso que hace una persona**, y se declara antes,
    igual que el alta de una cuenta: sin eso, los demás la ven pero no pueden publicar su área.

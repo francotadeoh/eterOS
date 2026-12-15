@@ -4,7 +4,7 @@
 Mira tres cosas:
   1. Los links markdown a archivos locales: [texto](ruta).
   2. Las rutas entre backticks que apuntan adentro del repo: `skills/...`, `referencias/...`,
-     `plantillas/...`. Un nombre suelto como `DEUDA-DE-PRODUCTO.md` no se mira: puede vivir
+     `plantillas/...`, `verificar/...` y `.github/...`. Un nombre suelto como `DEUDA-DE-PRODUCTO.md` no se mira: puede vivir
      fuera del repo a propósito, y adivinar dónde da rojos que nadie va a creer.
   3. Que cada `!/ruta` del whitelist del .gitignore exista. Un permiso para algo que no está es
      una de dos: un archivo que se borró, o un nombre mal escrito que deja afuera al bueno.
@@ -12,10 +12,13 @@ Mira tres cosas:
 "Existir" es estar publicado (`git ls-files`), no estar en tu disco: si un archivo no pasa el
 whitelist, para quien instala no existe.
 
-No mira lo que vive fuera del repo a propósito: `~/...`, `_build/...`, rutas absolutas y
-patrones con `*` o `<...>`.
+No mira lo que vive fuera del repo a propósito: `~/...`, `_build/...`, rutas absolutas,
+patrones con `*` o `<...>`, y lo que el `.gitignore` deja afuera con nombre propio (un archivo
+local que no se publica nunca, como las huellas de nombres). El `/*` del whitelist no cuenta como
+nombre propio: si no, nada se miraría.
 """
 
+import fnmatch
 import os
 import re
 
@@ -25,12 +28,28 @@ from _comun import (
 )
 
 LINK = re.compile(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
-RUTA_EN_BACKTICKS = re.compile(r"`((?:skills|referencias|plantillas)/[^`\s]*)`")
+RUTA_EN_BACKTICKS = re.compile(r"`((?:skills|referencias|plantillas|verificar|\.github)/[^`\s]*)`")
 FUERA_DEL_REPO = ("~", "/", "_build", "http:", "https:", "mailto:", "#")
 
 
 def _se_ignora(ruta):
     return ruta.startswith(FUERA_DEL_REPO) or any(c in ruta for c in "*<>{}$")
+
+
+def _ignorados_a_proposito(gitignore):
+    """Los patrones del .gitignore que dejan afuera algo con nombre (no el `/*` del whitelist)."""
+    salida = []
+    for linea in (gitignore or "").splitlines():
+        linea = linea.strip()
+        if not linea or linea.startswith(("#", "!")) or linea in ("/*", "*"):
+            continue
+        salida.append(linea.lstrip("/").rstrip("/"))
+    return salida
+
+
+def _ignorada(ruta, patrones):
+    ruta = ruta.rstrip("/")
+    return any(fnmatch.fnmatch(ruta, p) or fnmatch.fnmatch(os.path.basename(ruta), p) for p in patrones)
 
 
 def _existe(ruta, publicados, carpetas):
@@ -69,6 +88,7 @@ def medir(raiz):
             carpetas.add("/".join(partes[:i]))
 
     estado, hallazgos = LIMPIO, []
+    a_proposito = _ignorados_a_proposito(leer(raiz, ".gitignore"))
 
     for origen in publicados:
         if not origen.endswith(".md"):
@@ -87,7 +107,7 @@ def medir(raiz):
                     hallazgos.append(f"{origen}:{n} link roto → {m.group(1)}")
             for m in RUTA_EN_BACKTICKS.finditer(linea):
                 ruta = m.group(1).rstrip(".,;:")
-                if _se_ignora(ruta):
+                if _se_ignora(ruta) or _ignorada(ruta, a_proposito):
                     continue
                 if not any(_existe(c, publicados_set, carpetas) for c in _candidatos(origen, ruta)):
                     estado = ENCONTRE
@@ -128,6 +148,16 @@ CONTROLES = [
      reemplazar(".gitignore", "!/AGENTS.md\n", "!/AGENTS.md\n!/GUIA.md\n"), ENCONTRE),
     ("un comentario al final de la línea del patrón",
      reemplazar(".gitignore", "!/NOVEDADES.md\n", "!/NOVEDADES.md  # lo que se lee\n"), ENCONTRE),
+    ("una ruta en backticks a un gate de verificar/ que no existe",
+     reemplazar("AGENTS.md", "2 pasos.", "2 pasos. Corré `verificar/gates/inventado.py`."), ENCONTRE),
+    ("una ruta en backticks a un workflow de .github/ que no existe",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. Lo corre `.github/workflows/inventado.yml`."), ENCONTRE),
+    ("nombrar un archivo local que el .gitignore deja afuera con nombre no es una referencia rota",
+     lambda raiz: [reemplazar(".gitignore", "!/skills/\n", "!/skills/\nverificar/nombres-vetados.local\n")(raiz),
+                   reemplazar("AGENTS.md", "2 pasos.", "2 pasos. Las huellas van en `verificar/nombres-vetados.local`.")(raiz)],
+     LIMPIO),
+    ("el /* del whitelist no tapa una ruta rota",
+     reemplazar("AGENTS.md", "2 pasos.", "2 pasos. Corré `verificar/gates/otro-inventado.py`."), ENCONTRE),
     ("un repo sin ningún .md no es un repo limpio",
      lambda raiz: [borrar(p)(raiz) for p in ("README.md", "AGENTS.md", "NOVEDADES.md", "skills")],
      NO_PUDE),

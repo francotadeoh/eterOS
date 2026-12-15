@@ -19,6 +19,8 @@
 # disco y no esta en el repo, que es lo mismo que no existir.
 # (Ojo: gitignore no acepta comentarios al final de la linea del patron.)
 !/AGENTS.md
+# CLAUDE.md es una linea que manda a AGENTS.md, para quien entra por Claude Code.
+!/CLAUDE.md
 # NOVEDADES.md es lo que el sistema le lee a la persona cuando actualiza. Si no esta
 # publicado, la instruccion de actualizar no tiene de donde sacar que contar.
 !/NOVEDADES.md
@@ -51,3 +53,13 @@
 # Lo que Python deja al correr los gates. Va al final para que pise los ! de arriba.
 __pycache__/
 *.pyc
+# Claves, respaldos y huellas de nombres: ninguno se publica, aunque quede adentro de una carpeta
+# habilitada arriba (skills/, verificar/, .github/). El gate de privacidad igual los marca si alguien
+# los fuerza con git add -f.
+.env
+.env.*
+*.env
+!.env.example
+*.bak
+*~
+verificar/nombres-vetados*

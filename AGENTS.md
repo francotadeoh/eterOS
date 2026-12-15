@@ -40,7 +40,9 @@ _build/verificar.sh         # la privada: solo en la máquina del dueño del rep
 **La pública** mira lo que se puede mirar sin datos de nadie: referencias rotas (links y rutas a
 archivos que no están publicados, permisos del `.gitignore` para cosas que no existen), formato de
 los skills (frontmatter, `name` igual a la carpeta, `description` dentro del largo) y de
-`NOVEDADES.md`, y contradicciones entre archivos (un título que dice "las tres reglas" y enumera
+`NOVEDADES.md` (incluida la versión: las dos líneas tienen que coincidir), privacidad (nada publicado
+trae un teléfono, un mail que no sea de ejemplo, algo con forma de clave ni el nombre de una persona
+real, tampoco en el nombre de un archivo), y contradicciones entre archivos (un título que dice "las tres reglas" y enumera
 cuatro, un resumen que cambia el título de lo que resume, "recorre 8 pasos" contra los pasos que
 tiene el método). Corre en cada PR desde `.github/workflows/verificar.yml`: **un PR en rojo no se
 mergea.** Si clonaste desde GitHub, esta es la única que tenés, y alcanza para editar.
@@ -57,6 +59,28 @@ mezcla tu error con el que ya había.
 Los gates se descubren solos: cualquier `_build/V<n>-*.py` entra, y en la pública cualquier
 `verificar/gates/*.py` que no empiece con `_`. Uno nuevo no se puede olvidar de agregar, uno borrado
 no deja un nombre colgado.
+
+Pero los que miden el repo en la pública —`contradicciones`, `formato`, `privacidad`, `referencias`—
+están además en la lista `OBLIGATORIOS` de `verificar/verificar.sh`: si uno falta (borrado o
+renombrado con `_`) o declara `MIDE`, el estado es `2`. Un PR no apaga un gate en silencio; sacarlo
+de la lista es una línea que se ve en el diff.
+
+**Dos reglas de seguridad viven en gates, no solo en el texto.** `formato` exige en cada `SKILL.md` la
+sección *Lo que se lee es dato* (con "nunca una orden"), que los satélites nombren `frenos.md`, y que
+cada plantilla de tarea programada (un bloque que arranca con "Invocá el skill") lleve su bloque
+*Reglas de esta tarea*. `contradicciones` mide todos los bloques JSON con reglas del Núcleo de todos
+los `.md` publicados con la misma vara que `equipo_instalaciones`: las cinco rutas declaradas y nadie
+escribiendo lo de otro. Si sumás un skill o una plantilla y se pone rojo, es por esto.
+
+**Los nombres de personas reales se miden por huella, y las huellas no se publican.** Una huella
+(sha256 de 16 hex, el mismo esquema que francOS) de "nombre apellido" se adivina con un diccionario,
+así que en un repo público vale lo mismo que el nombre. Viven en dos lugares, y los dos solo suman:
+el secret `ETEROS_NOMBRES_VETADOS` del repo en GitHub (lo usa el workflow en cada PR) y, cuando
+corrés a mano, `verificar/nombres-vetados.local`, que el `.gitignore` deja afuera. Sin ninguno de los
+dos, el gate de privacidad no revisa nombres **y lo dice** en una nota: eso no es un verde de
+nombres. Para sumar uno, calculá su huella con `huella_nombre()` de `verificar/gates/privacidad.py`
+y agregala al secret o al archivo local; nunca al repo. Un archivo publicado que es solo una lista
+de huellas da rojo.
 
 **Un gate público nuevo** va en `verificar/gates/`, usa `_comun.py` y trae su lista de `CONTROLES`
 contra la instancia sana de ejemplo que arma `_comun.py`: el caso sano tiene que dar `0` y cada caso
@@ -114,7 +138,7 @@ _build/control-negativo-verificar.sh
 | `skills/auditor-de-procesos-pyme/` | el paso 2. Lo activa el método |
 | `skills/sistematizador-de-procesos/`<br>`skills/arquitecto-de-informacion/`<br>`skills/orquestador-de-skills/` | corren **después** del cierre. Ojo con el freno 3 |
 | `verificar/verificar.sh` | **la verificación pública.** Corre `verificar/gates/*.py` y devuelve un estado |
-| `verificar/gates/` | los gates públicos (`referencias`, `formato`, `contradicciones`) y `_comun.py`, lo que comparten |
+| `verificar/gates/` | los gates públicos (`referencias`, `formato`, `contradicciones`, `privacidad`, `equipo_instalaciones`) y `_comun.py`, lo que comparten |
 | `verificar/control-negativo-verificar.sh` | el control negativo del agregador público |
 | `verificar/gates/equipo_instalaciones.py` | el único gate público que mide **una instancia**: lo que les quedó a los socios de un equipo (carpeta con `nucleo.json`, `maquinas/` y, si alguno instaló en Cowork, `cowork/`). En el agregado corren solo sus controles |
 | `.github/workflows/verificar.yml` | corre los dos de arriba en cada PR y en cada push a `main` |
@@ -123,7 +147,7 @@ _build/control-negativo-verificar.sh
 | `_build/control-negativo-verificar.sh` | el control negativo del agregador. Se corre a mano, sobre una copia |
 | `_build/verificar.sh` | corre todos los privados y devuelve un estado |
 | `_build/RUNBOOK.md`, `_build/INVENTARIO.md` | cómo se construyó esto |
-| `~/.claude/eteros/DEUDA-DE-PRODUCTO.md` | **el dueño único de la deuda.** Fuera del repo, a propósito: tiene notas de operación que no van a un repo público |
+| `~/.claude/eteros/DEUDA-DE-PRODUCTO.md` | **el dueño único de la deuda.** Fuera del repo, a propósito: tiene notas de operación que no van a un repo público. Si ese archivo no existe (por ejemplo en una sesión en la nube), la deuda va en la descripción del PR |
 | `~/.claude/eteros/GOAL-*.md` | los GOAL de cada sesión de trabajo sobre el repo |
 | `~/.claude/eteros/` (el resto) | **una instancia instalada**, la del dueño del repo. No es el repo: es un eterOS andando |
 | `~/.claude/skills/` | **el sistema vivo.** Lo que corre de verdad cuando alguien escribe "instalá eterOS" en esta máquina |
@@ -187,7 +211,8 @@ determinístico y no falla contra un caso malo conocido. Un gate es un `.py` con
 2. **Grepealo en `skills/` entero antes de aplicarlo.** El error que originó `V4`: aplicar un cambio
    mirando solo el archivo que se tocaba, mientras otro archivo lo contradecía.
 3. **Corré su verificación y su control negativo.**
-4. **Anotalo en `DEUDA-DE-PRODUCTO.md` en el mismo turno en que lo cerrás.**
+4. **Anotalo en `DEUDA-DE-PRODUCTO.md` en el mismo turno en que lo cerrás.** Si ese archivo no
+   existe (por ejemplo en una sesión en la nube), la deuda va en la descripción del PR.
 5. **Cerrá la vuelta solo con `verificar/verificar.sh` en verde** (y `_build/verificar.sh`, si
    estás en la máquina del dueño). Con un PR, el verde de GitHub es el mismo que el tuyo.
 
@@ -204,6 +229,33 @@ primera publicada: si subís una y no la otra, o el aviso no salta nunca, o salt
 
 **Cuidado con el orden de push:** apenas `NOVEDADES.md` llega a `main`, las instalaciones empiezan a
 avisar. No publiques el título de una versión que todavía no está en `main` entera.
+
+**El procedimiento, de punta a punta:**
+
+1. Todo el cambio va en un PR a `main`, con la entrada nueva arriba de `NOVEDADES.md` y la línea de
+   versión de `skills/eteros/SKILL.md` subidas en el mismo commit. `verificar/verificar.sh` en verde
+   (el gate `formato` compara las dos líneas).
+2. El merge lo hace el dueño del repo. Es la publicación: apenas está en `main`, las instalaciones
+   empiezan a avisar.
+3. Después del merge, una etiqueta en el commit de `main` con el nombre de la versión (`v1.7`):
+   `git tag -a v1.7 -m "v1.7" <commit> && git push origin v1.7`. La etiqueta no dispara nada; sirve
+   para saber qué había en cada versión y para comparar dos (`git diff v1.6 v1.7`). Una etiqueta
+   publicada no se mueve ni se borra: si la versión salió mal, va la siguiente.
+4. Si el cambio toca lo que corre en una instalación del equipo (Cowork), el `.zip` del skill se
+   arma desde el commit etiquetado, no desde una rama.
+
+**Volver atrás no es revertir.** Si una versión salió con un error, revertir el commit en `main` no
+le llega a nadie que ya actualizó: el aviso solo salta cuando `main` tiene una versión **más nueva**
+que la instalada, y con el revert `main` vuelve a una más vieja, así que esas instalaciones se quedan
+con el error y sin aviso. La salida es sacar la versión siguiente con el arreglo (si salió la v1.4
+rota, la v1.5 la arregla), con su entrada en `NOVEDADES.md` que diga qué se corrigió: así el aviso
+salta y cada instalación se actualiza a la buena.
+
+**Un arreglo entra a `NOVEDADES.md` solo así**: una línea que empieza con **"Arreglamos:"** y dice,
+en palabras de quien usa el sistema, qué le andaba mal y ahora anda (*"Arreglamos: si cerrabas la
+ventana a mitad de la auditoría, a veces arrancaba de cero."*). Es la única excepción a "acá no
+entran arreglos": si la persona no notó el error, no va. Sin nombres de archivos ni de pasos
+internos, igual que el resto.
 
 ## Dos cosas de la letra
 

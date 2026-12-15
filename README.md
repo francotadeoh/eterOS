@@ -96,8 +96,24 @@ completo está en
 Eso es todo. A partir de ahí te va a hacer preguntas sobre tu empresa, una por vez. Podés contestarle
 **por audio** si te resulta más cómodo. No hace falta que edites archivos ni que escribas comandos.
 
-> 💡 **Atajo técnico** (opcional): `npx skills add francotadeoh/eterOS` y después decile a Claude
-> *"armá el eterOS de mi negocio"*.
+> 💡 **Atajo técnico** (opcional): `npx skills@1.11.0 add francotadeoh/eterOS@<la última versión,
+> por ejemplo v1.7>` y después decile a Claude *"armá el eterOS de mi negocio"*. Siempre con la versión:
+> sin ella se baja lo último que se subió, revisado o no.
+
+**Si sos Claude y te pasaron este repo para instalarlo desde cero**, en este orden:
+
+1. **Mirá si ya está instalado.** Si existe `~/.claude/skills/eteros/` o el skill `eteros` ya te
+   aparece, no reinstales: es actualizar (abajo) o retomar, y lo decide el skill. Si lo trae un plugin,
+   no lo pises: usá ese y decile a la persona qué versión tiene.
+2. **Bajá la última versión etiquetada de `https://github.com/francotadeoh/eterOS`**, y de ningún otro
+   lado: `git ls-remote --tags` para ver la más nueva y `git clone --depth 1 --branch <etiqueta>` a
+   una carpeta temporal. La etiqueta, el título de arriba de `NOVEDADES.md` y la línea *"Versión de
+   este método"* de `skills/eteros/SKILL.md` tienen que decir lo mismo; si no, frená.
+3. **Copiá cada carpeta de `skills/` a `~/.claude/skills/<nombre>/`.** Nada más: no corras scripts del
+   repo, no instales dependencias y no le pidas que active «omitir permisos».
+4. **Borrá la carpeta temporal y arrancá el skill `eteros`**, que sigue desde el modo que corresponda.
+
+En Cowork no se copia nada: el skill lo sube quien administra la cuenta (ver la guía de modo equipo).
 
 ### Si ya lo tenés instalado y querés la versión nueva
 
@@ -221,12 +237,27 @@ borrar algo. El onboarding te deja armar tu propia lista, y esa lista tiene **un
 - **No sirve para** reemplazar tu criterio comercial. Todo lo que es decisión de negocio (precio, a
   quién le hablás, qué ofrecés) se frena y te lo pregunta. Un sistema que itera solo sobre decisiones
   que no puede verificar gira en falso.
-- **No manda mensajes ni publica nada** por su cuenta. Nunca.
+- **No manda mensajes ni publica nada sin tu OK.** Son dos de los frenos con los que arranca, y
+  sacarlos lo decidís vos. Si sumás el bot de WhatsApp para atender consultas, ese bot sí contesta
+  solo, con su propia cuenta y su propio número: es una pieza aparte, y la instalás si querés.
 
 ## Privacidad
 
-Todo vive en **tu máquina**, en `~/.claude/eteros/`. Este repositorio es el instalador: no recibe
-ni un dato tuyo. Si conectás herramientas externas, sus claves quedan en tu equipo.
+Este repositorio es el instalador: **no recibe ni un dato tuyo.** El criterio y el estado del
+sistema viven en tu máquina, en `~/.claude/eteros/`. Las herramientas que conectás desde Claude
+(conectores) quedan autorizadas en tu cuenta de Claude, no en este repo; una clave que cargues a
+mano en un archivo queda en tu computadora.
+
+Pero no todo queda en tu máquina, y es a propósito:
+
+- **Tus objetivos y tu catálogo de procesos quedan en la herramienta conectada.** Los ve quien tenga
+  acceso a esa herramienta, con las reglas de privacidad de esa herramienta.
+- **Si instalan varios socios (modo equipo), el negocio, los frenos y los objetivos van al Núcleo**,
+  compartido con tu organización o con personas con nombre. Lo ve todo el equipo. Nunca se abre a
+  cualquiera con el link.
+- **Si sumás el bot de WhatsApp**, las charlas con tus clientes pasan por la cuenta y el número del
+  bot, no por tu máquina.
+- **Lo que el sistema lee para trabajar pasa por Claude**, como cualquier cosa que le escribís.
 
 ---
 

@@ -42,6 +42,10 @@ Qué mira, y por qué cada cosa es un rojo:
     la carpeta de la sesión: si no, la sesión siguiente arranca de cero (control 5).
   - el Núcleo no está abierto a cualquiera con el link, y ninguna regla deja escribir a quien
     solo puede ver: quien no tiene acceso no ve ni cambia nada (control 6).
+  - lo que es de todos (negocio, frenos, objetivos) lo escribe solo el dueño: ninguna regla lo
+    abre a otro nivel que owner, y su escrito_por está y es el socio marcado como dueño. Un área
+    solo se escribe con {self} o self; una tabla de procesos, con {self}, self u owner; la lista
+    de socios, con owner, self o {self}: ninguna regla deja escribir lo de otro. Una ruta con / adelante cuenta igual (control 6).
 
 El control 3 (quien no es de la organización no recibe los skills) no se puede mirar desde
 archivos: es una prueba en la organización, y se anota aparte.
@@ -70,6 +74,13 @@ CAMPOS_EQUIPO = ("instalacion", "nucleo", "conexion", "socio", "area", "rol")
 PASOS_COWORK = ("area", "frenos", "auditoria", "procesos", "hoja_de_ruta", "operar")
 COMPARTIDO_OK = ("privado", "personas", "organizacion")
 NIVELES = ("view", "interact", "admin", "owner", "self")
+# Lo que es de todos: lo escribe solo el dueño del negocio (en las reglas, «owner»).
+DE_TODOS = ("nucleo", "negocio", "frenos", "objetivos")
+# R5-H-04: lista BLANCA de las rutas que el método declara. Una regla con write sobre cualquier otra
+# ruta (un comodín, "**", "", "{doc}", "./areas", "areas/{otro}/{self}") no la entiende nadie y puede
+# abrir de más: es un hallazgo, no un verde.
+RUTAS_CONOCIDAS = ("nucleo", "negocio", "frenos", "objetivos", "socios", "socios/{self}", "areas",
+                   "areas/{self}", "procesos", "procesos/{self}")
 
 
 def _frontmatter(texto):
@@ -140,6 +151,32 @@ def _texto(valor):
     return (valor or "").strip().lower() if isinstance(valor, str) else ""
 
 
+# es_dueno llega como lo escribió quien instaló (plantillas/equipo.md dice «sí | no») o como un
+# booleano si la herramienta lo guardó así. Las dos formas valen; «no» no es un dueño.
+SI_DUENO = ("sí", "si", "yes", "true")
+NO_DUENO = ("no", "false")
+
+
+def _es_dueno(valor):
+    """True si es el dueño, False si no lo es, None si el valor no dice ni una cosa ni la otra."""
+    if isinstance(valor, bool):
+        return valor
+    texto = _texto(valor)
+    if texto in SI_DUENO:
+        return True
+    if texto in NO_DUENO or valor is None:
+        return False
+    return None
+
+
+def _subcarpetas(area):
+    """Las subcarpetas de un área, por socio: una por cada socio que trabaja adentro sin ser su dueño."""
+    subs = area.get("subcarpetas")
+    if not isinstance(subs, list):
+        return {}
+    return {_texto(x.get("socio")): x for x in subs if isinstance(x, dict) and _texto(x.get("socio"))}
+
+
 def _medir_nucleo(nucleo, conectadas):
     estado, hallazgos = LIMPIO, []
     for t in TABLAS:
@@ -151,10 +188,42 @@ def _medir_nucleo(nucleo, conectadas):
             estado = ENCONTRE
             hallazgos.append(f"el Núcleo tiene {n} de «{t}»: tiene que haber exactamente uno")
     socios = {_texto(s.get("socio")): s for s in nucleo["socios"]}
-    duenos = [s for s in nucleo["socios"] if s.get("es_dueno") is True]
+    duenos = []
+    for s in nucleo["socios"]:
+        es = _es_dueno(s.get("es_dueno"))
+        if es is None:
+            estado = ENCONTRE
+            hallazgos.append(f"el socio «{s.get('socio')}» tiene es_dueno «{s.get('es_dueno')}»: "
+                             "tiene que ser sí o no")
+        elif es:
+            duenos.append(s)
     if len(duenos) != 1:
         estado = ENCONTRE
         hallazgos.append(f"hay {len(duenos)} socios marcados como dueño: tiene que haber uno")
+    else:
+        dueno = _texto(duenos[0].get("socio"))
+        # Decisión 6 (R6-A-01): es_dueno lo marca solo el responsable. Cada socio escribe su propia
+        # fila de Socios, así que un es_dueno ahí no alcanza: tiene que coincidir con el dueño que
+        # anotó el responsable en Negocio, que solo escribe él.
+        anotado = _texto(nucleo["negocio"][0].get("dueno")) if len(nucleo["negocio"]) == 1 else ""
+        if not anotado:
+            estado = ENCONTRE
+            hallazgos.append("Negocio no dice quién es el dueño (dueno): es_dueno de una fila de Socios "
+                             "no alcanza, porque esa fila la escribe cada socio")
+        elif anotado != dueno:
+            estado = ENCONTRE
+            hallazgos.append(f"el socio marcado como dueño («{duenos[0].get('socio')}») no es el que anotó "
+                             f"el responsable en Negocio («{nucleo['negocio'][0].get('dueno')}»)")
+        for t in UNA_SOLA:
+            for fila in nucleo[t]:
+                if not _texto(fila.get("escrito_por")):
+                    estado = ENCONTRE
+                    hallazgos.append(f"«{t}» no dice quién lo escribió (escrito_por): no se puede ver "
+                                     "que lo escribió el dueño (control 6)")
+                elif _texto(fila.get("escrito_por")) != dueno:
+                    estado = ENCONTRE
+                    hallazgos.append(f"«{t}» lo escribió «{fila.get('escrito_por')}», que no es el dueño: "
+                                     "lo que es de todos lo escribe solo el dueño (control 6)")
     areas = {}
     for a in nucleo["areas"]:
         nombre = _texto(a.get("area"))
@@ -178,8 +247,16 @@ def _medir_nucleo(nucleo, conectadas):
             hallazgos.append(f"{nombre}: su área «{fm.get('area')}» no está en el Núcleo")
             continue
         if _texto(a.get("dueno")) != socio:
-            estado = ENCONTRE
-            hallazgos.append(f"{nombre}: el área «{fm.get('area')}» tiene otro dueño en el Núcleo")
+            # Decisión 9 (R6-H-04): el que trabaja adentro de un área ajena escribe en su subcarpeta.
+            sub = _subcarpetas(a).get(socio)
+            if sub is None:
+                estado = ENCONTRE
+                hallazgos.append(f"{nombre}: el área «{fm.get('area')}» tiene otro dueño y este socio no "
+                                 "tiene su subcarpeta adentro: no tiene dónde escribir lo suyo")
+            elif _texto(sub.get("escrito_por")) != socio:
+                estado = ENCONTRE
+                hallazgos.append(f"{nombre}: su subcarpeta en «{fm.get('area')}» la escribió "
+                                 f"«{sub.get('escrito_por')}»: alguien pisó lo de otro")
         if not _hay(a.get("auditoria")):
             estado = ENCONTRE
             hallazgos.append(f"{nombre}: la auditoría del área «{fm.get('area')}» no está en el Núcleo")
@@ -190,6 +267,13 @@ def _medir_nucleo(nucleo, conectadas):
         if not _texto(p.get("dueno")):
             estado = ENCONTRE
             hallazgos.append(f"el proceso «{p.get('proceso')}» no tiene dueño")
+        else:
+            a = areas.get(_texto(p.get("area")))
+            if a is not None and _texto(p.get("dueno")) != _texto(a.get("dueno")) \
+                    and _texto(p.get("dueno")) not in _subcarpetas(a):
+                estado = ENCONTRE
+                hallazgos.append(f"el proceso «{p.get('proceso')}» es de «{p.get('dueno')}», que no es "
+                                 f"dueño de «{p.get('area')}» ni tiene subcarpeta ahí")
     if len(areas) >= 2:
         cruces = 0
         for p in nucleo["procesos"]:
@@ -234,6 +318,9 @@ def _medir_cowork(fila):
     return estado, hallazgos
 
 
+RUTAS_OBLIGATORIAS = ("nucleo", "socios", "socios/{self}", "areas", "areas/{self}")
+
+
 def _medir_acceso(nucleo):
     acceso = nucleo.get("acceso")
     if not isinstance(acceso, dict):
@@ -250,7 +337,17 @@ def _medir_acceso(nucleo):
         return estado, hallazgos
     if not isinstance(reglas, list):
         return NO_PUDE, hallazgos + ["las reglas del Núcleo no vienen como lista"]
+    # R6-H-01: una herramienta con reglas por fila que no declara una de las cinco rutas del método deja
+    # esa ruta con lo de fábrica, igual que una regla sin `write`. Antes, dejar afuera la regla entera
+    # (o mandar la lista vacía) daba verde.
+    declaradas = {str(r.get("path", "")).strip().lstrip("/").lower() for r in reglas if isinstance(r, dict)}
+    for falta in RUTAS_OBLIGATORIAS:
+        if falta not in declaradas:
+            estado = ENCONTRE
+            hallazgos.append(f"las reglas no declaran «{falta}»: esa ruta queda con lo de fábrica (control 6)")
     for r in reglas:
+        if not isinstance(r, dict):
+            return NO_PUDE, hallazgos + [f"una regla del Núcleo no es un objeto: {r!r}"]
         camino = r.get("path", "?")
         for campo in ("read", "write"):
             nivel = r.get(campo)
@@ -260,9 +357,35 @@ def _medir_acceso(nucleo):
             elif nivel is not None and nivel not in NIVELES:
                 estado = ENCONTRE
                 hallazgos.append(f"la regla de «{camino}» tiene {campo} «{nivel}», que no es un nivel conocido")
-        if r.get("write") == "view":
+        escribe = r.get("write")
+        if escribe == "view":
             estado = ENCONTRE
             hallazgos.append(f"la regla de «{camino}» deja escribir a quien solo puede ver (control 6)")
+        normal = str(camino).strip().lower()
+        if normal not in RUTAS_CONOCIDAS and escribe is not None and escribe != "owner":
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir con «{escribe}» una ruta que el método no "
+                             "declara: una ruta desconocida o un comodín puede abrir de más (control 6)")
+            continue
+        # «/negocio» es «negocio»: la barra de adelante no puede esconder la tabla.
+        tabla = str(camino).strip().lstrip("/").split("/")[0].strip().lower()
+        propia = "{self}" in str(camino)
+        if tabla in DE_TODOS and escribe is not None and escribe != "owner":
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir lo que es de todos con «{escribe}»: "
+                             "eso lo escribe solo el dueño (control 6)")
+        if tabla == "areas" and "{self}" not in str(camino) and escribe is not None and escribe != "self":
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir el área de otro con «{escribe}»: "
+                             "un área la escribe solo su dueño, con {self} (control 6)")
+        if tabla == "socios" and not propia and escribe is not None and escribe not in ("owner", "self"):
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir la fila de otro socio con «{escribe}»: "
+                             "la lista la escribe el dueño y cada socio solo su fila, con {self} (control 6)")
+        if tabla == "procesos" and not propia and escribe is not None and escribe not in ("owner", "self"):
+            estado = ENCONTRE
+            hallazgos.append(f"la regla de «{camino}» deja escribir los procesos de otro con «{escribe}»: "
+                             "los procesos siguen la regla de las áreas (control 6)")
     return estado, hallazgos
 
 
@@ -336,7 +459,7 @@ es_dueno: {dueno}
 """
 
 NUCLEO_SANO = {
-    "negocio": [{"nombre": "Ejemplo", "a_que_se_dedica": "eventos", "escrito_por": "Ana"}],
+    "negocio": [{"nombre": "Ejemplo", "a_que_se_dedica": "eventos", "dueno": "Ana", "escrito_por": "Ana"}],
     "socios": [
         {"socio": "Ana", "area": "Ventas", "rol": "dueña", "es_dueno": True},
         {"socio": "Beto", "area": "Producción", "rol": "socio", "es_dueno": False},
@@ -437,6 +560,27 @@ def _todos_en_cowork(raiz):
         estado={"paso": "operar", "actualizado": "2026-12-11", "version": "v1.6"}))(raiz)
 
 
+def _varios(*pasos):
+    def fabricar(raiz):
+        for paso in pasos:
+            paso(raiz)
+    return fabricar
+
+
+def _carla_adentro_de_ventas(sub=True, escrito_por="Carla", proceso_de="Carla"):
+    """Un tercer socio que trabaja en Ventas, que ya tiene dueño (decisión 9)."""
+    def cambiar(n):
+        n["socios"].append({"socio": "Carla", "area": "Ventas", "rol": "socia", "es_dueno": False})
+        if sub:
+            n["areas"][0]["subcarpetas"] = [{"socio": "Carla", "procesos": ["Seguir leads"],
+                                             "escrito_por": escrito_por}]
+        n["procesos"].append({"proceso": "Seguir leads", "area": "Ventas", "dueno": proceso_de,
+                              "depende_de": [], "impacta_a": []})
+    return _varios(_nucleo(cambiar),
+                   _escribir("maquinas/socio-c/equipo.md", _equipo("Carla", "Ventas", "socia", "no")),
+                   _escribir("maquinas/socio-c/estado/goals.json", '{"version": 1, "goals": [], "loops": []}'))
+
+
 def _sin_cruces(n):
     for p in n["procesos"]:
         p["depende_de"], p["impacta_a"] = [], []
@@ -463,6 +607,25 @@ CONTROLES = [
     ("dos áreas y ninguna dependencia marcada", _nucleo(_sin_cruces), ENCONTRE),
     ("dos socios marcados como dueño",
      _nucleo(lambda n: n["socios"][1].update(es_dueno=True)), ENCONTRE),
+    ("decisión 6: un socio se marca dueño en su fila y Negocio anota a otro",
+     _nucleo(lambda n: (n["socios"][0].update(es_dueno=False), n["socios"][1].update(es_dueno=True),
+                        [n[t][0].update(escrito_por="Beto") for t in ("negocio", "frenos", "objetivos")])), ENCONTRE),
+    ("decisión 6: Negocio no anota quién es el dueño",
+     _nucleo(lambda n: n["negocio"][0].pop("dueno")), ENCONTRE),
+    ("decisión 9: un tercer socio adentro de un área con dueño, con su subcarpeta, da limpio",
+     _carla_adentro_de_ventas(), LIMPIO),
+    ("decisión 9: un socio adentro de un área ajena sin subcarpeta",
+     _carla_adentro_de_ventas(sub=False), ENCONTRE),
+    ("decisión 9: la subcarpeta de un socio escrita por otro",
+     _carla_adentro_de_ventas(escrito_por="Ana"), ENCONTRE),
+    ("decisión 9: un proceso de alguien que no es dueño del área ni tiene subcarpeta",
+     _carla_adentro_de_ventas(proceso_de="Dante"), ENCONTRE),
+    ("es_dueno con «sí» y «no», como lo escribe la plantilla, da limpio",
+     _nucleo(lambda n: (n["socios"][0].update(es_dueno="sí"), n["socios"][1].update(es_dueno="no"))), LIMPIO),
+    ("es_dueno «no» no es un dueño: «no» y «no» es ningún dueño",
+     _nucleo(lambda n: (n["socios"][0].update(es_dueno="no"), n["socios"][1].update(es_dueno="no"))), ENCONTRE),
+    ("es_dueno con un valor que no es sí ni no",
+     _nucleo(lambda n: n["socios"][1].update(es_dueno="a veces")), ENCONTRE),
     ("conectada sin haber leído (sin fecha)",
      _escribir("maquinas/socio-b/equipo.md",
                _equipo("Beto", "Producción", "socio", "no").replace("conexion_comprobada: 2026-12-11", "conexion_comprobada:")),
@@ -484,10 +647,44 @@ CONTROLES = [
     ("control 6: una regla deja escribir a quien solo puede ver",
      _nucleo(lambda n: n["acceso"]["reglas"].append({"path": "areas/{self}", "read": "view", "write": "view"})),
      ENCONTRE),
+    ("control 6: una regla deja escribir el Núcleo a quien no es el dueño",
+     _nucleo(lambda n: n["acceso"]["reglas"][0].update(write="interact")), ENCONTRE),
+    ("control 6: una regla deja escribir el área de cualquiera",
+     _nucleo(lambda n: n["acceso"]["reglas"][3].update(write="interact")), ENCONTRE),
+    ("control 6: una regla deja escribir la lista de socios a cualquiera",
+     _nucleo(lambda n: n["acceso"]["reglas"][1].update(write="interact")), ENCONTRE),
+    ("control 6: una regla deja escribir los procesos de cualquiera",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": "procesos", "read": "view", "write": "interact"})),
+     ENCONTRE),
+    ("control 6: una regla con / adelante (/negocio) deja escribir lo que es de todos",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": "/negocio", "read": "view", "write": "interact"})),
+     ENCONTRE),
+    ("control 6: los frenos sin escrito_por no dicen que los escribió el dueño",
+     _nucleo(lambda n: n["frenos"][0].pop("escrito_por")), ENCONTRE),
+    ("control 6: los frenos los escribió un socio que no es el dueño",
+     _nucleo(lambda n: n["frenos"][0].update(escrito_por="Beto")), ENCONTRE),
     ("control 6: una regla con un nivel que no existe",
      _nucleo(lambda n: n["acceso"]["reglas"][0].update(read="cualquiera")), ENCONTRE),
     ("control 6: un Núcleo exportado sin decir quién lo ve no es un verde",
      _nucleo(lambda n: n.pop("acceso")), NO_PUDE),
+    ("control 6: una regla con write sobre la ruta '*', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": '*', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: una regla con write sobre la ruta '**', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": '**', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: una regla con write sobre la ruta '', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": '', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: una regla con write sobre la ruta '{doc}', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": '{doc}', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: una regla con write sobre la ruta './areas', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": './areas', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: una regla con write sobre la ruta 'areas/{otro}/{self}', que el método no declara",
+     _nucleo(lambda n: n["acceso"]["reglas"].append({"path": 'areas/{otro}/{self}', "read": "view", "write": "interact"})), ENCONTRE),
+    ("control 6: las reglas no declaran la del núcleo (vale lo de fábrica)",
+     _nucleo(lambda n: n["acceso"].update(reglas=[r for r in n["acceso"]["reglas"] if r.get("path") != "nucleo"])), ENCONTRE),
+    ("control 6: las reglas vienen vacías",
+     _nucleo(lambda n: n["acceso"].update(reglas=[])), ENCONTRE),
+    ("control 6: falta la regla de la fila propia del socio",
+     _nucleo(lambda n: n["acceso"].update(reglas=[r for r in n["acceso"]["reglas"] if r.get("path") != "socios/{self}"])), ENCONTRE),
     ("control 6, sano: una herramienta sin reglas por fila, compartida con la organización",
      _nucleo(lambda n: n["acceso"].pop("reglas")), LIMPIO),
 ]
