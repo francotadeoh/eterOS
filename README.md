@@ -96,8 +96,24 @@ completo está en
 Eso es todo. A partir de ahí te va a hacer preguntas sobre tu empresa, una por vez. Podés contestarle
 **por audio** si te resulta más cómodo. No hace falta que edites archivos ni que escribas comandos.
 
-> 💡 **Atajo técnico** (opcional): `npx skills add francotadeoh/eterOS` y después decile a Claude
-> *"armá el eterOS de mi negocio"*.
+> 💡 **Atajo técnico** (opcional): `npx skills@1.11.0 add francotadeoh/eterOS@<la última versión,
+> por ejemplo v1.7>` y después decile a Claude *"armá el eterOS de mi negocio"*. Siempre con la versión:
+> sin ella se baja lo último que se subió, revisado o no.
+
+**Si sos Claude y te pasaron este repo para instalarlo desde cero**, en este orden:
+
+1. **Mirá si ya está instalado.** Si existe `~/.claude/skills/eteros/` o el skill `eteros` ya te
+   aparece, no reinstales: es actualizar (abajo) o retomar, y lo decide el skill. Si lo trae un plugin,
+   no lo pises: usá ese y decile a la persona qué versión tiene.
+2. **Bajá la última versión etiquetada de `https://github.com/francotadeoh/eterOS`**, y de ningún otro
+   lado: `git ls-remote --tags` para ver la más nueva y `git clone --depth 1 --branch <etiqueta>` a
+   una carpeta temporal. La etiqueta, el título de arriba de `NOVEDADES.md` y la línea *"Versión de
+   este método"* de `skills/eteros/SKILL.md` tienen que decir lo mismo; si no, frená.
+3. **Copiá cada carpeta de `skills/` a `~/.claude/skills/<nombre>/`.** Nada más: no corras scripts del
+   repo, no instales dependencias y no le pidas que active «omitir permisos».
+4. **Borrá la carpeta temporal y arrancá el skill `eteros`**, que sigue desde el modo que corresponda.
+
+En Cowork no se copia nada: el skill lo sube quien administra la cuenta (ver la guía de modo equipo).
 
 ### Si ya lo tenés instalado y querés la versión nueva
 

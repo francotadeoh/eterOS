@@ -53,11 +53,11 @@ cuándo** (`escrito_por` y `actualizado`): sin eso no hay forma de saber si algu
 | Tabla | Cuántas filas | Quién la escribe | Qué tiene |
 |---|---|---|---|
 | **Negocio** | **una** | el dueño | lo mismo que `plantillas/negocio.md` (las siete preguntas, en sus palabras), más la conexión |
-| **Socios** | una por socio | cada socio la suya. La lista de los que faltan la anota el dueño en Negocio | nombre, área, rol, sus proyectos, y si es el dueño (**uno solo lo es**). Si instaló en Cowork, además `entorno: cowork`, cómo quedó la conexión y su `estado` (ver *En Cowork*) |
+| **Socios** | una por socio | cada socio la suya, salvo `es_dueno`. La lista de los que faltan la anota el dueño en Negocio | nombre, la cuenta con la que trabaja (ver *Quién es quién*), área, rol, sus proyectos, y si es el dueño (**uno solo lo es**, y lo marca el dueño). Si instaló en Cowork, además `entorno: cowork`, cómo quedó la conexión y su `estado` (ver *En Cowork*) |
 | **Frenos** | **una** | el dueño | la lista de `plantillas/frenos.md`, completa |
 | **Objetivos del negocio** | **una** | el dueño | lo de `plantillas/objetivos-del-negocio.md` |
-| **Áreas** | una por área | **el dueño de esa área** | su dueño, su auditoría, su línea base congelada y su hoja de ruta |
-| **Procesos** | una por proceso | el dueño del área del proceso | las columnas del catálogo, más `area`, `dueno`, `depende_de` e `impacta_a` |
+| **Áreas** | una por área | **el dueño de esa área**; cada subcarpeta, su socio | su dueño, su auditoría, su línea base congelada, su hoja de ruta y una **subcarpeta por cada socio que trabaja adentro** (ver *Dos socios en la misma área*) |
+| **Procesos** | una por proceso | quien hace el proceso: el dueño del área o el socio de esa subcarpeta | las columnas del catálogo, más `area`, `dueno`, `depende_de` e `impacta_a` |
 
 **El dueño es quien responde por el negocio**, y en una organización de Claude suele ser quien la
 administra. Es el único que escribe lo que es de todos: el negocio, los frenos y los objetivos del
@@ -67,6 +67,35 @@ fila de Socios y su área.
 **Un área tiene un solo dueño.** Si dos socios dicen la misma área, uno es el dueño y el otro trabaja
 adentro: sus procesos tienen su nombre, pero la auditoría del área es una. Dos auditorías del mismo
 área son dos verdades sobre lo mismo.
+
+### Dos socios en la misma área
+
+**El que trabaja adentro tiene su subcarpeta en el área**: `<Área> / <su nombre>`, una subpágina o una
+fila hija si la herramienta tiene tablas, que escribe **solo él**. Ahí van sus procesos (con `area` = el
+área y `dueno` = él), su línea base y sus objetivos. La auditoría y la hoja de ruta del área siguen
+siendo una y son del dueño del área: lo que el de adentro quiera cambiar ahí va como propuesta (ver
+*Nadie escribe lo de otro*). En la página de Claude no hace falta crear nada: el documento de área de
+cada socio ya es solo suyo; el de adentro pone el área en `area` y deja la auditoría vacía, porque la
+del área está en el documento de su dueño.
+
+**Quién es el dueño del área lo decide el orden, no se discute en la instalación:** el primero que
+publica la auditoría del área es su dueño. Si el equipo quiere cambiarlo, lo cambia el dueño del
+negocio, en la fila del área.
+
+### Quién es quién
+
+**La identidad sale de la cuenta, no de lo que escribe la persona.** Cada socio se reconoce por la
+cuenta con la que la herramienta del Núcleo lo deja entrar: en la página de Claude, su cuenta de Claude
+(el id de su documento); en una herramienta conectada, el usuario con el que está conectada. Esa
+cuenta es la que va en `cuenta` de su fila de Socios y en `escrito_por` de todo lo que escribe. **Un
+nombre tipeado no identifica a nadie**: si la herramienta no puede decir quién es, se le pregunta el
+nombre, se busca en Socios, y su fila queda con `identidad: sin confirmar` hasta que el dueño la
+confirme. Mientras tanto lee, pero no escribe en el Núcleo.
+
+**`es_dueno` lo marca solo el dueño.** Al abrir el equipo, el dueño anota su propia cuenta en `dueno`
+de la fila de Negocio, que solo escribe él. Un `es_dueno: sí` en una fila de Socios que no coincide con
+ese `dueno` no vale: esa persona se trata como socio, y se le avisa al dueño. Si el negocio cambia de
+dueño, lo cambia el dueño actual en Negocio, nunca el que entra.
 
 ## Qué queda en cada computadora
 
@@ -128,6 +157,9 @@ dueño crea el negocio**, aunque tenga ganas de adelantar.
 
 ### El dueño abre el equipo
 
+0. **Primero, que se reconozca como dueño.** *"¿Sos quien responde por el negocio? Lo que cargues acá lo
+   leen todos tus socios y no lo pueden cambiar."* Con el sí, su cuenta va a `dueno` de Negocio (ver
+   *Quién es quién*). Con el no, es un socio que llegó antes: no se arma nada, como en la tabla de arriba.
 1. **Paso 1, el onboarding, escrito en el Núcleo.** Las mismas siete preguntas, en sus palabras, en la
    fila de Negocio. No en el disco.
 2. **Los socios y sus áreas.** *"¿Quiénes son los socios, y de qué se ocupa cada uno?"* Su propia fila
@@ -154,7 +186,9 @@ dueño crea el negocio**, aunque tenga ganas de adelantar.
    sumar uno, ver *Los frenos, en modo equipo*.
 4. **Paso 2, la auditoría de su área.** La misma auditoría, recortada a lo que hace él y a lo que pasa
    por su área. En lugar de las siete preguntas, vuelven tres, sobre su área: la 3, la 4 y la 7 del
-   onboarding. El resultado va a su fila de Áreas, con él como dueño. No a `diagnostico.md`.
+   onboarding. El resultado va a su fila de Áreas, con él como dueño. No a `diagnostico.md`. **Si el
+   área ya tiene dueño**, no se hace otra auditoría: se le lee la del área, y lo suyo va a su
+   subcarpeta (ver *Dos socios en la misma área*).
 5. **Paso 5, los procesos de su área**, en la tabla de Procesos, con su área y su nombre. **Y de cada
    uno, dos preguntas más** (si la auditoría ya lo dijo, se le confirma en vez de preguntarlo): *"¿Para hacer esto, esperás algo de otra área?"* (`depende_de`) y *"¿Lo
    que sale de acá le cambia el trabajo a otra área?"* (`impacta_a`). Con las áreas que ya están en

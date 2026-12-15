@@ -19,15 +19,14 @@
 Un freno no se negocia, no se interpreta y no se saltea porque el resultado sería mejor. Se para y se
 pide OK.
 
-> **Si tenés activado «omitir permisos», estos frenos son la única barrera que te queda.**
-> Es una recomendación razonable —la app deja de preguntarte por cada cosa chica— pero cambia lo que
-> significa este archivo: el diseño asumía que había alguien preguntando dos veces, y ahora pregunta
-> una sola vez, acá. Con eso activado, **lo que no esté escrito en esta lista no te lo van a
-> preguntar.** Vale la pena mirarla de nuevo.
+> **Te recomendamos no activar «omitir permisos» mientras uses eterOS.** Con eso activado la app deja
+> de preguntarte, y estos frenos pasan a ser la única barrera: el diseño cuenta con dos preguntas, la
+> de la app y la de esta lista. **Lo que no esté escrito acá no te lo van a preguntar.** Si igual lo
+> dejás activado, anotalo con fecha al final de este archivo.
 
 ## Los frenos de este negocio
 
-Completar en el onboarding. Estos cuatro son el arranque razonable para casi cualquiera:
+Completar en el onboarding. Estos cinco son el arranque razonable para casi cualquiera:
 
 1. **Publicar algo hacia afuera.** Un sitio, un repositorio, un posteo. Suele ser irreversible: una
    vez indexado, no se des-publica.
@@ -35,6 +34,8 @@ Completar en el onboarding. Estos cuatro son el arranque razonable para casi cua
 3. **Escribir sobre datos de clientes**, accesos o cobros. Incluye *corregir* un dato que está mal:
    se reporta, no se arregla.
 4. **Cambiar precios**, o comunicar hacia afuera un precio que todavía no está confirmado.
+5. **Instalar programas, kits, skills, extensiones o conectores**, o correr un instalador bajado de
+   internet. Se pide OK diciendo qué es, de dónde viene y qué versión exacta; sin versión fija, no.
 
 Agregá los propios de tu negocio: …
 

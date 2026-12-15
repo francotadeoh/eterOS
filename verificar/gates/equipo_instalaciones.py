@@ -169,6 +169,14 @@ def _es_dueno(valor):
     return None
 
 
+def _subcarpetas(area):
+    """Las subcarpetas de un área, por socio: una por cada socio que trabaja adentro sin ser su dueño."""
+    subs = area.get("subcarpetas")
+    if not isinstance(subs, list):
+        return {}
+    return {_texto(x.get("socio")): x for x in subs if isinstance(x, dict) and _texto(x.get("socio"))}
+
+
 def _medir_nucleo(nucleo, conectadas):
     estado, hallazgos = LIMPIO, []
     for t in TABLAS:
@@ -194,6 +202,18 @@ def _medir_nucleo(nucleo, conectadas):
         hallazgos.append(f"hay {len(duenos)} socios marcados como dueño: tiene que haber uno")
     else:
         dueno = _texto(duenos[0].get("socio"))
+        # Decisión 6 (R6-A-01): es_dueno lo marca solo el responsable. Cada socio escribe su propia
+        # fila de Socios, así que un es_dueno ahí no alcanza: tiene que coincidir con el dueño que
+        # anotó el responsable en Negocio, que solo escribe él.
+        anotado = _texto(nucleo["negocio"][0].get("dueno")) if len(nucleo["negocio"]) == 1 else ""
+        if not anotado:
+            estado = ENCONTRE
+            hallazgos.append("Negocio no dice quién es el dueño (dueno): es_dueno de una fila de Socios "
+                             "no alcanza, porque esa fila la escribe cada socio")
+        elif anotado != dueno:
+            estado = ENCONTRE
+            hallazgos.append(f"el socio marcado como dueño («{duenos[0].get('socio')}») no es el que anotó "
+                             f"el responsable en Negocio («{nucleo['negocio'][0].get('dueno')}»)")
         for t in UNA_SOLA:
             for fila in nucleo[t]:
                 if not _texto(fila.get("escrito_por")):
@@ -227,8 +247,16 @@ def _medir_nucleo(nucleo, conectadas):
             hallazgos.append(f"{nombre}: su área «{fm.get('area')}» no está en el Núcleo")
             continue
         if _texto(a.get("dueno")) != socio:
-            estado = ENCONTRE
-            hallazgos.append(f"{nombre}: el área «{fm.get('area')}» tiene otro dueño en el Núcleo")
+            # Decisión 9 (R6-H-04): el que trabaja adentro de un área ajena escribe en su subcarpeta.
+            sub = _subcarpetas(a).get(socio)
+            if sub is None:
+                estado = ENCONTRE
+                hallazgos.append(f"{nombre}: el área «{fm.get('area')}» tiene otro dueño y este socio no "
+                                 "tiene su subcarpeta adentro: no tiene dónde escribir lo suyo")
+            elif _texto(sub.get("escrito_por")) != socio:
+                estado = ENCONTRE
+                hallazgos.append(f"{nombre}: su subcarpeta en «{fm.get('area')}» la escribió "
+                                 f"«{sub.get('escrito_por')}»: alguien pisó lo de otro")
         if not _hay(a.get("auditoria")):
             estado = ENCONTRE
             hallazgos.append(f"{nombre}: la auditoría del área «{fm.get('area')}» no está en el Núcleo")
@@ -239,6 +267,13 @@ def _medir_nucleo(nucleo, conectadas):
         if not _texto(p.get("dueno")):
             estado = ENCONTRE
             hallazgos.append(f"el proceso «{p.get('proceso')}» no tiene dueño")
+        else:
+            a = areas.get(_texto(p.get("area")))
+            if a is not None and _texto(p.get("dueno")) != _texto(a.get("dueno")) \
+                    and _texto(p.get("dueno")) not in _subcarpetas(a):
+                estado = ENCONTRE
+                hallazgos.append(f"el proceso «{p.get('proceso')}» es de «{p.get('dueno')}», que no es "
+                                 f"dueño de «{p.get('area')}» ni tiene subcarpeta ahí")
     if len(areas) >= 2:
         cruces = 0
         for p in nucleo["procesos"]:
@@ -424,7 +459,7 @@ es_dueno: {dueno}
 """
 
 NUCLEO_SANO = {
-    "negocio": [{"nombre": "Ejemplo", "a_que_se_dedica": "eventos", "escrito_por": "Ana"}],
+    "negocio": [{"nombre": "Ejemplo", "a_que_se_dedica": "eventos", "dueno": "Ana", "escrito_por": "Ana"}],
     "socios": [
         {"socio": "Ana", "area": "Ventas", "rol": "dueña", "es_dueno": True},
         {"socio": "Beto", "area": "Producción", "rol": "socio", "es_dueno": False},
@@ -525,6 +560,27 @@ def _todos_en_cowork(raiz):
         estado={"paso": "operar", "actualizado": "2026-12-11", "version": "v1.6"}))(raiz)
 
 
+def _varios(*pasos):
+    def fabricar(raiz):
+        for paso in pasos:
+            paso(raiz)
+    return fabricar
+
+
+def _carla_adentro_de_ventas(sub=True, escrito_por="Carla", proceso_de="Carla"):
+    """Un tercer socio que trabaja en Ventas, que ya tiene dueño (decisión 9)."""
+    def cambiar(n):
+        n["socios"].append({"socio": "Carla", "area": "Ventas", "rol": "socia", "es_dueno": False})
+        if sub:
+            n["areas"][0]["subcarpetas"] = [{"socio": "Carla", "procesos": ["Seguir leads"],
+                                             "escrito_por": escrito_por}]
+        n["procesos"].append({"proceso": "Seguir leads", "area": "Ventas", "dueno": proceso_de,
+                              "depende_de": [], "impacta_a": []})
+    return _varios(_nucleo(cambiar),
+                   _escribir("maquinas/socio-c/equipo.md", _equipo("Carla", "Ventas", "socia", "no")),
+                   _escribir("maquinas/socio-c/estado/goals.json", '{"version": 1, "goals": [], "loops": []}'))
+
+
 def _sin_cruces(n):
     for p in n["procesos"]:
         p["depende_de"], p["impacta_a"] = [], []
@@ -551,6 +607,19 @@ CONTROLES = [
     ("dos áreas y ninguna dependencia marcada", _nucleo(_sin_cruces), ENCONTRE),
     ("dos socios marcados como dueño",
      _nucleo(lambda n: n["socios"][1].update(es_dueno=True)), ENCONTRE),
+    ("decisión 6: un socio se marca dueño en su fila y Negocio anota a otro",
+     _nucleo(lambda n: (n["socios"][0].update(es_dueno=False), n["socios"][1].update(es_dueno=True),
+                        [n[t][0].update(escrito_por="Beto") for t in ("negocio", "frenos", "objetivos")])), ENCONTRE),
+    ("decisión 6: Negocio no anota quién es el dueño",
+     _nucleo(lambda n: n["negocio"][0].pop("dueno")), ENCONTRE),
+    ("decisión 9: un tercer socio adentro de un área con dueño, con su subcarpeta, da limpio",
+     _carla_adentro_de_ventas(), LIMPIO),
+    ("decisión 9: un socio adentro de un área ajena sin subcarpeta",
+     _carla_adentro_de_ventas(sub=False), ENCONTRE),
+    ("decisión 9: la subcarpeta de un socio escrita por otro",
+     _carla_adentro_de_ventas(escrito_por="Ana"), ENCONTRE),
+    ("decisión 9: un proceso de alguien que no es dueño del área ni tiene subcarpeta",
+     _carla_adentro_de_ventas(proceso_de="Dante"), ENCONTRE),
     ("es_dueno con «sí» y «no», como lo escribe la plantilla, da limpio",
      _nucleo(lambda n: (n["socios"][0].update(es_dueno="sí"), n["socios"][1].update(es_dueno="no"))), LIMPIO),
     ("es_dueno «no» no es un dueño: «no» y «no» es ningún dueño",

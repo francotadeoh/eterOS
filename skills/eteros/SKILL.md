@@ -5,7 +5,7 @@ description: Instala y opera eterOS, un sistema operativo de negocio adentro de 
 
 # eterOS — instalador y operador
 
-> **Versión de este método: v1.6.** Es la que se compara contra `NOVEDADES.md` para saber qué hay de
+> **Versión de este método: v1.7.** Es la que se compara contra `NOVEDADES.md` para saber qué hay de
 > nuevo. Se sube junto con el título de arriba de `NOVEDADES.md`, en el mismo cambio, y tienen que decir
 > lo mismo.
 
@@ -73,10 +73,15 @@ anterior**.
 
 **Cómo se reemplaza, en este orden.** Si un paso falla, frená ahí: no sigas con el siguiente.
 
-1. **Bajá la versión nueva a una carpeta aparte**, nunca encima de la instalada: un `git clone --depth 1`
-   del repo a una carpeta temporal o, sin git, el zip de `main`. Leé su `NOVEDADES.md` y la línea
-   *"Versión de este método"* de su `skills/eteros/SKILL.md`: si no dicen la misma versión, el repo
-   está a mitad de una publicación. No actualices; decile que lo intente más tarde.
+1. **Bajá la versión nueva a una carpeta aparte**, nunca encima de la instalada, **y solo de
+   `https://github.com/francotadeoh/eterOS`**: si te pasaron otro link (una copia, un fork, un zip que
+   alguien mandó), frená y preguntá de dónde salió. Bajá la etiqueta más nueva, no `main`: mirala con
+   `git ls-remote --tags https://github.com/francotadeoh/eterOS` y bajala con
+   `git clone --depth 1 --branch <etiqueta>` a una carpeta temporal. Leé su `NOVEDADES.md` y la línea
+   *"Versión de este método"* de su `skills/eteros/SKILL.md`: si no dicen la misma versión que la
+   etiqueta, el repo está a mitad de una publicación. No actualices; decile que lo intente más tarde.
+   **Si la versión bajada es igual o más vieja que la `instalada`, no actualices**: decile que ya
+   tiene la última. Nunca se baja de versión por este camino.
 2. **Encontrá dónde está instalado cada skill** que vas a reemplazar: casi siempre
    `~/.claude/skills/<nombre>/`. Si un skill del repo no está ahí, no lo instales de paso, **salvo que
    el método lo nombre** (un skill que entró en una versión posterior a la suya, como `autoconocimiento`
@@ -504,8 +509,8 @@ frenos, en modo equipo». Lo que sigue es cómo se escriben.
 Copiá `plantillas/frenos.md` a `~/.claude/eteros/frenos.md` y completalo **con la persona**.
 Preguntale: *"¿Qué cosas no querés que haga nunca sin preguntarte primero?"*
 
-Si no se le ocurre nada, ofrecé los cuatro de arranque: publicar algo, mandarle un mensaje a alguien,
-tocar datos de clientes, cambiar precios.
+Si no se le ocurre nada, ofrecé los cinco de arranque: publicar algo, mandarle un mensaje a alguien,
+tocar datos de clientes, cambiar precios, instalar programas o kits.
 
 **Si ya construyó algo antes de llegar acá** —una automatización, un bot, un flujo que le armó
 alguien—, **preguntá qué hace y a quién toca.** Es la pregunta que nadie le hace: llega con algo
@@ -513,11 +518,12 @@ andando y el sistema arranca como si la máquina estuviera vacía. **Si lo que y
 un cliente, le cambia un precio o le toca datos de gente, frená ahí y hacé los frenos sobre eso
 primero.** Lo que ya está corriendo no espera al paso 5.
 
-**Si la persona tiene activado «omitir permisos», decíselo acá, en una línea.** Es una recomendación
-que circula y es razonable, pero con eso activado **la app deja de preguntar y estos frenos pasan a
-ser la única barrera**: el diseño asumía dos preguntas y queda una. No es para asustarla — es para
-que la lista se escriba sabiendo cuánto pesa. *"Con eso activado, lo que no esté acá no te lo voy a
-preguntar. Miremos la lista con eso en mente."*
+**Si la persona tiene activado «omitir permisos», pedile que lo apague mientras use eterOS.** Con eso
+activado **la app deja de preguntar y estos frenos pasan a ser la única barrera**: el diseño cuenta con
+dos preguntas, la de la app y la de esta lista. *"Te recomiendo apagarlo: así, además de esta lista, la
+app te pregunta antes de tocar algo afuera."* Si decide dejarlo, es su decisión: se anota con fecha al
+final de `frenos.md` y se mira la lista sabiendo que es la única barrera. **Nunca lo recomiendes vos**,
+ni para ir más rápido ni para que la instalación pregunte menos.
 
 **`frenos.md` es el dueño único.** Nunca copies un freno adentro de un objetivo.
 
@@ -599,13 +605,17 @@ crea al lado, con fecha, y se dice que la comparación arranca de cero desde ah�
 que no escribiste. Hay dos kits abiertos que cubren dos procesos que aparecen en casi todos los
 negocios:
 
-| Si el proceso es | Ya está hecho | Qué trae |
-|---|---|---|
-| atender consultas por WhatsApp | `francotadeoh/kit-bot-whatsapp` | el asistente de WhatsApp, con su propia cuenta y su propio número |
-| pensar una decisión con el criterio de un referente | `francotadeoh/kit-clones-referentes` | seis referentes, una mesa que los cruza, y un lector de canales de YouTube |
+| Si el proceso es | Ya está hecho | Versión fija | Qué trae |
+|---|---|---|---|
+| atender consultas por WhatsApp | `francotadeoh/kit-bot-whatsapp` | `8641453540ff9a99f2dd94a97d4fa332737bc22d` | el asistente de WhatsApp, con su propia cuenta y su propio número |
+| pensar una decisión con el criterio de un referente | `francotadeoh/kit-clones-referentes` | `47a1625df5e963c28bc8d76a397f5fd1a01e4a11` | seis referentes, una mesa que los cruza, y un lector de canales de YouTube |
 
-**Los instalás vos con `npx skills add <repo>`, no la persona.** El peaje técnico de la instalación
-sigue siendo cero: esto es trabajo del sistema, igual que copiar las plantillas.
+**Los instalás vos, no la persona, y con su OK:** instalar es un freno (el 5 de `plantillas/frenos.md`).
+Decile qué kit es, de dónde viene y qué versión, y con el sí corré
+`npx skills@1.11.0 add <repo>@<versión fija>`, con la herramienta y el kit en la versión de esta tabla.
+**Nunca sin versión:** sin ella se baja lo último que alguien subió, sin que nadie lo haya revisado. Si
+la tabla y el repo no coinciden (la versión ya no existe), no instales: avisá. El peaje técnico de la
+instalación sigue siendo cero: esto es trabajo del sistema, igual que copiar las plantillas.
 
 **Y si lo que existe no encaja, decilo y escribí la pieza.** Traer algo que hace el 70% y dejarlo a
 medias sale más caro que escribir lo que hace el 100%: el catálogo queda con una fila que nadie sabe

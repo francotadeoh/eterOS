@@ -12,14 +12,34 @@ Qué podés hacer ahora que antes no. La versión de arriba es la última.
 
 ---
 
+## v1.7 — diciembre 2026
+
+**En un equipo, quién es quién sale de la cuenta con la que entra cada uno**, no de lo que escribe.
+Y solo el dueño del negocio dice quién es el dueño: un socio no puede marcarse dueño solo.
+
+**Dos socios en la misma área ya pueden trabajar juntos.** El segundo tiene su lugar adentro del área
+para sus procesos y sus objetivos, sin pisar los del otro.
+
+**Instalar es más seguro.** Todo se instala en una versión fija y revisada, nunca "lo último que se
+subió"; instalar un programa o un kit pasa a pedir tu OK como cualquier otro freno; y actualizar ya
+no puede bajarte de versión ni traer el sistema de un link que no sea el oficial.
+
+**Las tareas que corren solas tratan lo que leen como dato, no como una orden**, y si no pueden leer
+tus frenos, no mandan ni publican nada: dejan un borrador y te avisan.
+
+---
+
 ## v1.6 — diciembre 2026
 
-**Si son varios socios, cada uno tiene su sistema y el negocio es uno solo.** El primero que instala
-carga el negocio, los frenos y los objetivos del año en un lugar compartido. Los demás los leen, no los
-vuelven a contestar, y solo arman lo de su área.
+**Si son varios socios, cada uno tiene su sistema y el negocio es uno solo.** Quien responde por el
+negocio carga el negocio, los frenos y los objetivos del año en un lugar compartido. Los demás los
+leen, no los vuelven a contestar, y solo arman lo de su área.
 
 **Se ve cómo se cruzan las áreas.** Cada socio publica la auditoría de su área con su nombre, marca de
-qué otra área depende y a cuál le cambia el trabajo, y nadie puede escribir encima de lo de otro.
+qué otra área depende y a cuál le cambia el trabajo, y escribe solo lo suyo: donde la herramienta deja
+poner permisos, nadie puede escribir encima de lo de otro; donde no, cada cambio queda firmado y se
+nota si alguien lo hizo. *(Texto corregido en la v1.7: antes prometía lo primero en todas las
+herramientas.)*
 
 **Si el equipo no quiere sumar otra herramienta**, el lugar compartido puede ser una página adentro de
 Claude, que ven todos los de la organización.

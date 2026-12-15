@@ -46,17 +46,18 @@ pre{white-space:pre-wrap;font:inherit;margin:8px 0 0}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lista=a=>Array.isArray(a)&&a.length?'<ul>'+a.map(x=>'<li>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</li>').join('')+'</ul>':'';
-// es_dueno llega como «sí»/«no» (plantillas/equipo.md) o como booleano: «no» no es un dueño.
+// Decisión 6 (R6-A-01): quién es dueño NO sale de la fila de cada socio (cada uno escribe la suya y podría
+// marcarse dueño). Sale de nucleo.negocio.dueno, que solo escribe el dueño (regla "owner"): es el id de su fila.
 // R6-A-04: lo que escribe cada socio puede venir con otra forma; una lista mal guardada no rompe la página de todos.
 const arr=v=>Array.isArray(v)?v:[];
-const esDueno=v=>v===true||['sí','si','yes','true'].includes(String(v??'').trim().toLowerCase());
+const esDueno=id=>{const n=datos.nucleo.negocio;return !!(n&&n.dueno&&id&&String(n.dueno)===String(id));};
 const firma=d=>d&&d.escrito_por?'<div class="mut">Escrito por '+esc(d.escrito_por)+(d.actualizado?' · '+esc(d.actualizado):'')+'</div>':'';
 let datos={nucleo:{},socios:[],areas:[]};
 function pintar(){
   const n=datos.nucleo.negocio;
   if(n){$('titulo').textContent=n.nombre?'Núcleo · '+n.nombre:'Núcleo del negocio';
     $('negocio').className='card';
-    $('negocio').innerHTML=Object.entries(n).filter(([k])=>!['nombre','escrito_por','actualizado'].includes(k)).map(([k,v])=>'<h3>'+esc(k.replace(/_/g,' '))+'</h3><pre>'+esc(Array.isArray(v)?v.join('\n'):v)+'</pre>').join('')+firma(n);}
+    $('negocio').innerHTML=Object.entries(n).filter(([k])=>!['nombre','dueno','escrito_por','actualizado'].includes(k)).map(([k,v])=>'<h3>'+esc(k.replace(/_/g,' '))+'</h3><pre>'+esc(Array.isArray(v)?v.join('\n'):v)+'</pre>').join('')+firma(n);}
   const o=datos.nucleo.objetivos;
   if(o){$('objetivos').className='card';$('objetivos').innerHTML='<pre>'+esc(o.en_un_anio||'')+'</pre>'+lista(o.numeros)+lista(o.frentes)+firma(o);}
   const f=datos.nucleo.frenos;
@@ -65,7 +66,7 @@ function pintar(){
   // un campo que cualquiera escribe en su propia fila: así nadie se pone la auditoría de otro.
   const areas=Object.fromEntries(datos.areas.map(a=>[a.id,a.data]));
   $('socios').innerHTML=datos.socios.length?datos.socios.map(s=>{const d=s.data,a=areas[s.id];
-    return '<div class="card"><h3>'+esc(d.socio)+(esDueno(d.es_dueno)?' · dueño':'')+'</h3><div class="mut">'+esc(d.area||'área sin decir')+' · '+esc(d.rol||'')+'</div>'+lista(d.proyectos)+
+    return '<div class="card"><h3>'+esc(d.socio)+(esDueno(s.id)?' · dueño':'')+'</h3><div class="mut">'+esc(d.area||'área sin decir')+' · '+esc(d.rol||'')+'</div>'+lista(d.proyectos)+
     (a?'<h3 style="margin-top:12px">Auditoría</h3><pre>'+esc(a.auditoria||'')+'</pre>'+(a.hoja_de_ruta?'<h3 style="margin-top:12px">Hoja de ruta</h3>'+lista(a.hoja_de_ruta):'')+
     (arr(a.procesos).length?'<h3 style="margin-top:12px">Procesos</h3><ul>'+arr(a.procesos).map(p=>'<li>'+esc(p&&p.proceso)+(arr(p&&p.depende_de).length?' <span class="tag">depende de '+esc(arr(p.depende_de).join(', '))+'</span>':'')+(arr(p&&p.impacta_a).length?' <span class="tag">impacta a '+esc(arr(p.impacta_a).join(', '))+'</span>':'')+'</li>').join('')+'</ul>':'')+firma(a):'<p class="mut">Todavía no publicó su área.</p>')+'</div>';}).join(''):'<p class="mut">Todavía no hay socios cargados.</p>';
   // R7-H-05: el cruce se nombra por el socio dueño del documento (su id), igual que arriba, no por un campo libre.
