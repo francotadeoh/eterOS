@@ -1,0 +1,40 @@
+# Pone la etiqueta de versión (v1.7, v1.8…) en main apenas se mergea una versión nueva (AGENTS.md,
+# «Sacar una versión», paso 3). La instalación desde cero y la actualización bajan la etiqueta más
+# nueva, no main: sin esta etiqueta, una versión mergeada no le llega a nadie.
+# Solo etiqueta si el título de arriba de NOVEDADES.md y la línea «Versión de este método» de
+# skills/eteros/SKILL.md dicen lo mismo, y si esa etiqueta todavía no existe. Nunca mueve una etiqueta.
+name: Etiquetar versión
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  etiquetar:
+    runs-on: ubuntu-latest
+    steps:
+      # Fijado por sha (una etiqueta se puede mover); es actions/checkout v4.2.2.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Etiquetar si hay versión nueva
+        run: |
+          set -euo pipefail
+          nov=$(grep -m1 -oE '^## v[0-9]+\.[0-9]+' NOVEDADES.md | cut -c4-)
+          met=$(grep -m1 -oE 'Versión de este método: v[0-9]+\.[0-9]+' skills/eteros/SKILL.md | grep -oE 'v[0-9]+\.[0-9]+')
+          echo "NOVEDADES: ${nov:-?} · SKILL.md: ${met:-?}"
+          if [ -z "$nov" ] || [ "$nov" != "$met" ]; then
+            echo "::error::Las dos líneas de versión no coinciden: no se etiqueta."; exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$nov" >/dev/null; then
+            echo "La etiqueta $nov ya existe: no se toca."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$nov" -m "$nov" "$GITHUB_SHA"
+          git push origin "$nov"
+          echo "Etiquetada $nov en $GITHUB_SHA"
