@@ -112,6 +112,10 @@ def normalizar_linea(linea):
     # R6-B-01: entidades HTML (&nbsp;, &#43;) como lo que muestran, y una celda de tabla no corta un
     # número: "| +54 9 11 | 0000 0000 |" se lee entero.
     linea = html.unescape(linea)
+    # R8-ETH-07: los caracteres invisibles de formato (guion blando, BOM, unión de ancho cero, U+2060)
+    # y un comentario HTML en el medio no cortan un dato.
+    linea = re.sub(r"<!--.*?-->", "", linea)
+    linea = "".join(c for c in linea if unicodedata.category(c) != "Cf")
     linea = re.sub(r"(?<=\d)\s*\|\s*(?=\d)", " ", linea)
     linea = unicodedata.normalize("NFKC", linea)
     linea = re.sub(r"[\u00a0\u2000-\u200b\u202f\u205f\u3000]", " ", linea)
@@ -412,6 +416,10 @@ CONTROLES = [
     ("una lista de huellas con un título arriba",
      _escribir_bytes("verificar/vetados.md", ("# Nombres\n\n- 0123456789abcdef\n- fedcba9876543210\n- 00112233445566aa\n").encode()),
      ENCONTRE),
+    ("un teléfono con caracteres invisibles entre los grupos",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. +54 9 351\u2060555\u00ad" + "1234"), ENCONTRE),
+    ("un mail partido con un comentario HTML",
+     reemplazar("README.md", "Antes de arrancar.", "Antes de arrancar. ana.perez<!-- x -->" + "@" + "gmail.com"), ENCONTRE),
     ("un .env.example no cuenta",
      _escribir_bytes("skills/eteros/.env.example", b"NOTION_TOKEN=\n"), LIMPIO),
     ("una fecha con barras, una mención con arroba y un punto medio entre versiones no cuentan",

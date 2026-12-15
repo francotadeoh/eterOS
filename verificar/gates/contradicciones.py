@@ -196,8 +196,10 @@ def medir(raiz):
         texto = leer(raiz, ruta) or ""
         # R7-H-02: cualquier bloque de código (```json, ```JSON, ```js, ``` a secas) con "rules":
         # el que copia las reglas no mira la etiqueta del bloque.
-        for k, bloque in enumerate(re.findall(r"^[ \t]*```[^\n]*\n(.*?)^[ \t]*```", texto, re.S | re.M), 1):
-            if not re.search(r'"rules"\s*:', bloque, re.I):
+        # R8-ETH-03: también con ~~~ y con `rules` sin comillas (un objeto JS); lo que no se puede leer
+        # como JSON no se saltea: da «no pude medir».
+        for k, (_, bloque) in enumerate(re.findall(r"^[ \t]*(```|~~~)[^\n]*\n(.*?)^[ \t]*\1", texto, re.S | re.M), 1):
+            if not re.search(r'["\']?\brules["\']?\s*:', bloque, re.I):
                 continue
             bloques_de_reglas += 1
             donde = f"{ruta} (bloque de reglas {k})"
@@ -269,6 +271,12 @@ CONTROLES = [
     ("un bloque de reglas laxo sin etiqueta",
      lambda raiz: [_con_reglas(REGLAS_SANAS)(raiz), reemplazar("AGENTS.md", "2 pasos.", "2 pasos.\n\n```\n" + REGLAS_LAXAS + "```\n")(raiz)],
      ENCONTRE),
+    ("un bloque de reglas laxo cercado con ~~~",
+     lambda raiz: [_con_reglas(REGLAS_SANAS)(raiz), reemplazar("AGENTS.md", "2 pasos.", "2 pasos.\n\n~~~json\n" + REGLAS_LAXAS + "~~~\n")(raiz)],
+     ENCONTRE),
+    ("un bloque de reglas sin comillas (objeto JS) no se saltea",
+     lambda raiz: [_con_reglas(REGLAS_SANAS)(raiz), reemplazar("AGENTS.md", "2 pasos.", "2 pasos.\n\n```js\ndb: {rules: [{path: \"nucleo\", write: \"interact\"}]}\n```\n")(raiz)],
+     NO_PUDE),
     ("el archivo sin el bloque de reglas", _con_reglas("no hay rules acá\n"), ENCONTRE),
     ("la instancia sana da limpio", sin_cambios, LIMPIO),
     ("el título dice tres y la lista tiene cuatro",
