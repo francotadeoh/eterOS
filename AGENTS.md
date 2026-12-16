@@ -237,10 +237,12 @@ avisar. No publiques el título de una versión que todavía no está en `main` 
    (el gate `formato` compara las dos líneas).
 2. El merge lo hace el dueño del repo. Es la publicación: apenas está en `main`, las instalaciones
    empiezan a avisar.
-3. Después del merge, una etiqueta en el commit de `main` con el nombre de la versión (`v1.7`):
-   `git tag -a v1.7 -m "v1.7" <commit> && git push origin v1.7`. La etiqueta no dispara nada; sirve
-   para saber qué había en cada versión y para comparar dos (`git diff v1.6 v1.7`). Una etiqueta
-   publicada no se mueve ni se borra: si la versión salió mal, va la siguiente.
+3. Después del merge, la etiqueta en el commit de `main` con el nombre de la versión (`v1.7`) la
+   pone sola `.github/workflows/etiquetar.yml`. **Desde la v1.7 la etiqueta es lo que se instala**: la
+   instalación desde cero y la actualización bajan la etiqueta más nueva, no `main`. Si el workflow
+   falla, una versión mergeada no le llega a nadie: se mira y se corre a mano (`git tag -a v1.7 -m
+   "v1.7" <commit> && git push origin v1.7`). Sirve también para comparar dos (`git diff v1.6 v1.7`).
+   Una etiqueta publicada no se mueve ni se borra: si la versión salió mal, va la siguiente.
 4. Si el cambio toca lo que corre en una instalación del equipo (Cowork), el `.zip` del skill se
    arma desde el commit etiquetado, no desde una rama.
 
