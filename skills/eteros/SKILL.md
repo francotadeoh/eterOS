@@ -618,8 +618,8 @@ negocios:
 
 | Si el proceso es | Ya está hecho | Versión fija | Qué trae |
 |---|---|---|---|
-| atender consultas por WhatsApp | `francotadeoh/kit-bot-whatsapp` | `8641453540ff9a99f2dd94a97d4fa332737bc22d` | el asistente de WhatsApp, con su propia cuenta y su propio número |
-| pensar una decisión con el criterio de un referente | `francotadeoh/kit-clones-referentes` | `47a1625df5e963c28bc8d76a397f5fd1a01e4a11` | seis referentes, una mesa que los cruza, y un lector de canales de YouTube |
+| atender consultas por WhatsApp | `francotadeoh/kit-bot-whatsapp` | `524dd4c622cd0ce087d5df2185871886d8268c84` | el asistente de WhatsApp, con su propia cuenta y su propio número |
+| pensar una decisión con el criterio de un referente | `francotadeoh/kit-clones-referentes` | `c8a76bf3eb5136ee75a1cc0d2e72fd8527367c37` | seis referentes, una mesa que los cruza, y un lector de canales de YouTube |
 
 **Los instalás vos, no la persona, y con su OK:** instalar es un freno (el 5 de `plantillas/frenos.md`).
 Decile qué kit es, de dónde viene y qué versión, y con el sí corré
