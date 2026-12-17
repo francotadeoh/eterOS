@@ -12,6 +12,24 @@ Qué podés hacer ahora que antes no. La versión de arriba es la última.
 
 ---
 
+## v1.8 — diciembre 2026
+
+**Después de instalar, el sistema te muestra el camino por etapas**: de un negocio que depende de vos
+a uno donde cada proceso tiene una persona responsable y un agente que hace el trabajo pesado. Te
+recomienda la etapa que sigue según tu auditoría, de a una.
+
+**Si querés un asistente de WhatsApp, una base con tu forma de decidir o un agente para tu equipo,
+te guía paso a paso**: el link exacto de cada pantalla, un paso por línea, y él hace lo que se pueda
+desde el navegador. Las cuentas quedan a tu nombre.
+
+**Los agentes que te ayuda a armar arrancan en modo prueba**, salen en vivo con tu OK, se pausan con
+una palabra y no le escriben a nadie sin tu permiso.
+
+**Si tuviste una charla de arranque con quien te acompaña, el sistema arranca de sus notas**, y si
+todavía no pudo ser, no la esperás: instalás igual.
+
+---
+
 ## v1.7 — diciembre 2026
 
 **En un equipo, quién es quién sale de la cuenta con la que entra cada uno**, no de lo que escribe.
