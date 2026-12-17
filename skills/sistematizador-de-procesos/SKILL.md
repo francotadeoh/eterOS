@@ -124,7 +124,7 @@ botones de interfaces que ya conoce.
 
 ## Por qué este skill importa (el dolor que resuelve)
 
-Todos estos son dolores textuales del ICP del método:
+Así suele sonar este dolor, dicho por dueños de negocio:
 
 - *"Si yo no pregunto, nadie me reporta."*
 - *"El proceso existe y funciona, pero no puede vivir sin vos."*
@@ -444,8 +444,8 @@ la persona planificó, no la que gastó, y las dos casi nunca coinciden.
 
 Después multiplicá vos. Si la persona no se acuerda, **eso es `no se pudo medir`**, no un promedio
 inventado. Y si hay una superficie donde eso queda registrado —el calendario, los envíos, el CRM—
-mirala antes de aceptar el número: **el caso que dio origen a esta regla es una fila de 8 h/mes que
-en el mes real tuvo una sola ocurrencia.**
+mirala antes de aceptar el número: **es común que una fila anotada en 8 h/mes tenga, en el mes real,
+una sola ocurrencia.**
 
 ### El alcance, cuando hay más de un lugar
 
@@ -527,10 +527,10 @@ como algo que se ofrece en una línea y solo si ella lo trae; no se convierte en
 vuelve a pedir el acceso** — pedirlo de nuevo acá es chocar contra lo mismo que ya se declaró dos
 pasos antes, y es lo primero que hace abandonar a quien ya dijo que no.
 
-**Sin causa declarada, una baja no cuenta como hora devuelta.** El caso que obliga a esto: el
-soporte del Club pasó de 10 h/mes a 0,5 y un contador ingenuo habría anunciado 9,5 horas
-recuperadas. La estimación anterior estaba mal por un factor de 20 y el proceso nunca cambió de
-manos. Un medidor que no separa *devuelto* de *estaba mal medido* convierte cada error de
+**Sin causa declarada, una baja no cuenta como hora devuelta.** Un ejemplo: si una tarea anotada en
+10 h/mes aparece al mes siguiente en 0,5 sin que nadie la haya delegado ni cambiado, un contador
+ingenuo anunciaría 9,5 horas recuperadas. Lo que pasó es que la estimación estaba mal por un factor
+de 20 y el proceso nunca cambió de manos. Un medidor que no separa *devuelto* de *estaba mal medido* convierte cada error de
 estimación en una victoria, y el sistema empieza a mentirle a la persona sobre lo único que le
 prometió.
 

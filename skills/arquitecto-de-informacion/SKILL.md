@@ -135,7 +135,7 @@ conexiones y responde preguntas. La técnica la resuelve el skill.
 
 ## Por qué este skill importa (el dolor que resuelve)
 
-El dolor está validado en customer devs y aparece textual en la voz del ICP:
+Así suele sonar este dolor, dicho por dueños de negocio:
 
 - *"Tu información está en 10 lugares y en ninguno a la vez."*
 - *"El seguimiento de clientes está en mi cabeza."*
