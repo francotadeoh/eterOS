@@ -5,7 +5,7 @@ description: Instala y opera eterOS, un sistema operativo de negocio adentro de 
 
 # eterOS — instalador y operador
 
-> **Versión de este método: v1.7.** Es la que se compara contra `NOVEDADES.md` para saber qué hay de
+> **Versión de este método: v1.8.** Es la que se compara contra `NOVEDADES.md` para saber qué hay de
 > nuevo. Se sube junto con el título de arriba de `NOVEDADES.md`, en el mismo cambio, y tienen que decir
 > lo mismo.
 
@@ -199,7 +199,9 @@ había hecho, que es exactamente lo que le prometiste.
 - **Cero jerga.** La persona no tiene por qué saber qué es un skill, un loop ni un data source. Si
   necesitás un término, explicalo en la misma línea con palabras normales.
 - **La parte técnica la hacés vos.** Nunca le pidas que edite un archivo, que corra un comando ni
-  que copie algo a una carpeta.
+  que copie algo a una carpeta. Lo que solo puede hacer ella —abrir una cuenta, conectar su número,
+  aprobar un acceso— se guía como dice `referencias/guiar-paso-a-paso.md`: el link exacto de cada
+  pantalla, un paso por línea, y vos con el navegador hasta donde llegues.
 - **Puede contestarte por audio.** Aceptá respuestas desordenadas y ordenalas vos.
 - **Si no sabe algo, seguí.** Anotá el hueco y avanzá. Un onboarding que se traba en la pregunta 3
   no se termina nunca.
@@ -236,6 +238,10 @@ pieza que después hay que mantener?*
 
 Y `las-tres-reglas.md` dice **cómo se trabaja**. Son capas distintas: no las mezcles en una lista de
 siete cosas.
+
+**El camino para llegar, por etapas, está en `referencias/empresa-agentica.md`:** de un negocio donde
+el dueño es el sistema a uno de personas que lideran agentes, con un proceso, un responsable y un
+sistema por vez. Tampoco se recita: dice cuál es la etapa que sigue cuando la instalación ya cerró.
 
 ---
 
@@ -297,6 +303,11 @@ plan, la descripción de su negocio— o hay una herramienta ya conectada en est
 primero y usá las siete para confirmar, no para relevar de cero**. La regla no es solo del modo
 RECONSTRUIR: preguntarle lo que acaba de escribir arriba es la forma más rápida de que sienta que
 no lo escuchaste.
+
+**Si antes de instalar tuvo una charla de arranque con alguien que la acompaña** y tiene las notas o
+el resumen, es lo mismo: leelo primero y confirmá. **Si esa charla todavía no pudo ser, no se espera:**
+la instalación arranca acá, en el tiempo que tenga, y lo que se escriba le sirve a esa charla cuando
+llegue.
 
 El objetivo es llenar `plantillas/negocio.md`. Preguntá de a una, en este orden, y parafraseá lo que
 te dijo antes de pasar a la siguiente:
@@ -871,6 +882,12 @@ escrito con qué se arranca aparte, en vez de encadenarlo. Está en
 empiece a construir sus propios skills para lo que su negocio necesita, en vez de usar solo los que
 vinieron. Cada skill propio que construya se anota en el catálogo con su forma y se engancha al
 objetivo o al loop que lo pedía.
+
+**Y decile en qué etapa quedó y cuál sigue**, con `referencias/empresa-agentica.md`: una
+recomendación con su motivo, sacada de su auditoría. **Si pregunta qué más puede armar** —un
+asistente de WhatsApp, una base con su forma de decidir, un agente para su equipo—, las posibilidades
+y con qué se arma cada una están en `referencias/que-se-puede-armar.md`. **Antes de armar o cambiar
+cualquier agente, leé `referencias/agentes-bien-hechos.md`.**
 
 **Cuando algo que andaba deja de producir:** eso no es un objetivo nuevo, es **el objetivo que lo
 había cerrado, reabierto**. Abrir uno nuevo deja dos verdades sobre el mismo proceso y pierde la

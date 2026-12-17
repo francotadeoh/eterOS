@@ -84,6 +84,20 @@ computadora deja al equipo afuera y te vuelve, otra vez, el único que sabe qué
 completo está en
 [`referencias/fuente-de-verdad.md`](skills/eteros/referencias/fuente-de-verdad.md).
 
+## Después de instalar: de depender de vos a liderar agentes
+
+Instalar es la primera etapa. Después, el sistema te muestra el camino, **de a una etapa y según lo que
+dijo tu auditoría**: que cada proceso tenga una persona responsable, que lo que se repite corra solo,
+un primer asistente para tus clientes (por ejemplo de WhatsApp), tu forma de decidir escrita en una
+base que los agentes consultan, y un agente para tu equipo. **Un proceso, un responsable, un sistema.**
+
+Lo que solo podés hacer vos —abrir una cuenta, conectar tu número— te lo guía con el link exacto de
+cada pantalla, un paso por línea. Las cuentas quedan a tu nombre, y nada sale en vivo sin tu OK.
+
+El camino está en
+[`referencias/empresa-agentica.md`](skills/eteros/referencias/empresa-agentica.md) y lo que se puede
+armar en [`referencias/que-se-puede-armar.md`](skills/eteros/referencias/que-se-puede-armar.md).
+
 ---
 
 ## 🚀 Instalación
