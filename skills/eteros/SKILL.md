@@ -364,6 +364,7 @@ tirarlos antes de tiempo es la forma más rápida de que la persona se pierda.
 | `arquitecto-de-informacion` | Después del paso 2, **solo si hace falta** | Ordena la información antes de sistematizar. Si ya está ordenada, se saltea |
 | `sistematizador-de-procesos` | **Paso 5**, al escribir cada proceso | Convierte lo que hoy vive en la cabeza del dueño en un proceso que otro puede seguir |
 | `orquestador-de-skills` | Después del primer objetivo cerrado | Enseña a la persona a **construir sus propios skills** y a engancharlos en sus objetivos y loops |
+| `reporte-de-avance` | Cuando la persona lo pide, si tiene acompañamiento por WhatsApp | Arma un reporte corto de su avance, sin datos sensibles, que ella revisa y manda. Nunca manda nada solo |
 
 **La regla de oro del acompañamiento: uno por vez, y el siguiente recién cuando el anterior dejó algo
 terminado.** La persona no está haciendo un curso, está instalando un sistema.
