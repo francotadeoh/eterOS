@@ -565,8 +565,8 @@ Decile al participante, en estos términos o muy parecidos:
 >
 > *"En las próximas 2 semanas, sumá la siguiente Task del Blueprint
 > usando el mismo flujo — abrís Tasks, nueva, prompt invocando tu
-> skill, cadencia, listo. 3 clics. Si te trabás, hablamos en el
-> próximo encuentro del Club."*
+> skill, cadencia, listo. 3 clics. Si te trabás, volvé a abrir este
+> skill y lo destrabamos juntos."*
 >
 > *"Más adelante vamos a medir cuántas horas recuperaste y a diseñar el
 > ritmo operativo nuevo para que el cambio se sostenga. Acá termina la

@@ -94,9 +94,10 @@ Sirve para lo único que el sistema promete de verdad: devolver horas.
 > **Una hora cuenta como devuelta solo si el proceso cambió de manos o de forma, con fecha.
 > No si el número cambió.**
 
-Sin esa cláusula, cada error de estimación se convierte en una victoria. El caso que lo obliga: el
-soporte del Club pasó de 10 h/mes a 0,5 y un contador ingenuo habría anunciado 9,5 horas
-recuperadas. **La estimación estaba mal por un factor de 20 y el proceso nunca cambió de manos.**
+Sin esa cláusula, cada error de estimación se convierte en una victoria. Un ejemplo: si una tarea
+anotada en 10 h/mes aparece al mes siguiente en 0,5 sin que nadie la haya delegado ni cambiado, un
+contador ingenuo anunciaría 9,5 horas recuperadas. **La estimación estaba mal por un factor de 20 y
+el proceso nunca cambió de manos.**
 
 **Control negativo:** **bajale las horas a una fila sin cambiarle el ejecutor ni la forma.** El
 medidor tiene que decir que **no** cuenta como devuelta. Si la cuenta igual, no está midiendo horas
