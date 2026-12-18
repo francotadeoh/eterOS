@@ -139,6 +139,7 @@ _build/control-negativo-verificar.sh
 | `skills/autoconocimiento/` | la etapa A del camino Emprender. **Funciona también suelto**, sin eterOS instalado: escribe en `~/.claude/autoconocimiento/`, nunca en `~/.claude/eteros/` |
 | `skills/auditor-de-procesos-pyme/` | el paso 2. Lo activa el método |
 | `skills/sistematizador-de-procesos/`<br>`skills/arquitecto-de-informacion/`<br>`skills/orquestador-de-skills/` | corren **después** del cierre. Ojo con el freno 3 |
+| `skills/reporte-de-avance/` | opcional, a pedido de la persona: arma el reporte para su acompañamiento por WhatsApp. **No manda nada**: lo manda ella |
 | `verificar/verificar.sh` | **la verificación pública.** Corre `verificar/gates/*.py` y devuelve un estado |
 | `verificar/gates/` | los gates públicos (`referencias`, `formato`, `contradicciones`, `privacidad`, `equipo_instalaciones`) y `_comun.py`, lo que comparten |
 | `verificar/control-negativo-verificar.sh` | el control negativo del agregador público |
