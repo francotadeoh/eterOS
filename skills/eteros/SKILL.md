@@ -5,7 +5,7 @@ description: Instala y opera eterOS, un sistema operativo de negocio adentro de 
 
 # eterOS — instalador y operador
 
-> **Versión de este método: v1.8.** Es la que se compara contra `NOVEDADES.md` para saber qué hay de
+> **Versión de este método: v1.9.** Es la que se compara contra `NOVEDADES.md` para saber qué hay de
 > nuevo. Se sube junto con el título de arriba de `NOVEDADES.md`, en el mismo cambio, y tienen que decir
 > lo mismo.
 
@@ -917,6 +917,10 @@ fuese mejor.
 Juntalas en una tanda, ordenadas por lo que más urge, cada una con sus opciones, qué pasa con cada una
 y cuál recomendás. Lo que se puede deshacer y no toca un freno no se pregunta: lo hacés, lo anotás y
 lo contás en la tanda. Y lo que el dueño ya respondió en otro lado no se le vuelve a preguntar.
+La tanda vive en un solo lugar que el dueño ya mira (un tablero, o el chat desde donde decide), y
+cada pedido dice a quién está esperando. Lo que lleva más de un día esperándolo se le trae solo, en un
+mensaje, con la pregunta corta. Y lo que aprueba de palabra se anota ahí: un OK que no quedó escrito
+no cuenta.
 
 **Al tocar el estado del negocio:** si hay una fuente de verdad externa, **leé de ahí y escribí ahí
 en el mismo turno**. Nunca guardes en disco un dato que define el estado del negocio: el equipo no
