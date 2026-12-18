@@ -23,6 +23,7 @@ una sola cosa.
 | la forma de decidir del dueño vive en su cabeza | la base de criterio: lo que el dueño sabe, escrito en unidades cortas que valida él | un archivo en la fuente de verdad primero; la base cuando ya no entra | validar las unidades en tanda |
 | las decisiones grandes las piensa solo | una mesa de referentes: el criterio de expertos conocidos aplicado a su caso | `kit-clones-referentes` | nada |
 | tiene material de un experto o de su método (clases, libros, videos) y quiere consultarlo | un experto consultable armado con ese material | `brain-clon-skillset`, desde un cuaderno de NotebookLM | conectar su cuenta de Google una vez; es la opción más técnica |
+| los testimonios se piden semanas después, o no se piden | que el asistente note cuando un cliente cuenta un logro y en ese momento le pida un testimonio corto, o le avise al dueño para que se lo pida | el asistente de WhatsApp de arriba + un formulario de testimonios | elegir el formulario y aprobar el texto del pedido |
 | el equipo le pregunta todo al dueño | un agente en el chat del equipo que conoce el negocio, ordena los pedidos y hace lo que tiene permitido | se arma como objetivo, con las prácticas de `agentes-bien-hechos.md` (todavía no hay kit) | abrir el espacio del equipo (por ejemplo Slack), la cuenta donde corre y una clave de IA con tope |
 
 ## El asistente de WhatsApp es el primer agente, y va por etapas

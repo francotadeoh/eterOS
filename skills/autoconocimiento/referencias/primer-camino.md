@@ -54,6 +54,17 @@ lista de espera, una preventa o tres conversaciones donde se ofrece en serio sir
 
 **Con plazo.** Treinta a sesenta días alcanzan para casi cualquiera de los cinco.
 
+## Cómo lo ofrecés con contenido
+
+Si lo va a ofrecer en redes, dos cosas le cambian el resultado:
+
+1. **Un caso concreto antes que la idea.** Algo que le pasó a ella o que cualquiera vivió, el giro
+   que lo da vuelta y la lección para su público, en ese orden y desde la primera línea. Cada pieza
+   se tiene que entender sola, aunque quien la mire no sepa nada de ella. Una frase suelta sobre su
+   tema se mira y se olvida.
+2. **Pedir un comentario a cambio de algo casi no junta respuestas.** La gente mira, pero no comenta
+   para pedir: ni un diagnóstico ni un regalo. Que su forma de vender no dependa de eso.
+
 ## Los frenos de esta fase
 
 **El sistema nunca recomienda renunciar, dejar un ingreso ni poner plata propia.** Puede mostrar

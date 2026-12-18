@@ -12,6 +12,19 @@ Qué podés hacer ahora que antes no. La versión de arriba es la última.
 
 ---
 
+## v1.9 — diciembre 2026
+
+**Los OK que te pide el sistema viven en un solo lugar**, cada uno con a quién está esperando. Lo que
+lleva más de un día esperándote te llega solo, en un mensaje, con la pregunta corta.
+
+**Si tenés un asistente que acompaña clientes, te ayuda a pedir testimonios en el momento justo:**
+cuando el cliente cuenta un logro, no semanas después, cuando ya pasó la emoción.
+
+**Si estás arrancando a emprender, te ayuda a ofrecer tu primer camino con contenido:** un caso
+concreto con un giro en vez de una explicación, sin depender de que la gente comente para pedirte algo.
+
+---
+
 ## v1.8 — diciembre 2026
 
 **Después de instalar, el sistema te muestra el camino por etapas**: de un negocio que depende de vos
