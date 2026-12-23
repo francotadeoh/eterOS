@@ -59,10 +59,13 @@ rato y se reintenta. Una copia en la carpeta de la sesión es un sistema que se 
 4. **Si está vacío y no ves ningún disco** (la web, el celular), antes de instalar preguntá una sola
    vez:
 
-   > *"Antes de arrancar: ¿ya habías empezado éterOS en una computadora, con Claude Code?"*
+   > *"Antes de arrancar: ¿ya habías empezado éterOS antes? ¿En charlas de Claude o en una
+   > computadora, con Claude Code?"*
 
    - **Si dice que no**, se instala acá, en su sistema guardado. Es una instalación normal.
-   - **Si dice que sí**, no se instala de cero: lo que contestó en esa compu está en esa compu, y
+   - **Si dice que en charlas de Claude** (la web, la app de escritorio, un proyecto de Claude), es el
+     caso **Pasar lo que hizo en charlas de Claude**, abajo. No instales de cero.
+   - **Si dice que en una computadora, con Claude Code**, no se instala de cero: lo que contestó en esa compu está en esa compu, y
      **desde la web no se puede leer.** Se lo decís así y le das el camino más corto:
 
      > *"Lo que cargaste está guardado en esa computadora y desde acá no lo puedo ver. Pasarlo es una
@@ -114,6 +117,38 @@ se le dice en una línea y se le ofrece rearmarla para que lea su sistema guarda
 **Si hay un sistema en dos computadoras** (la del trabajo y la de la casa), se pasa primero el de la
 que más usó. La segunda cae en *Dos sistemas*.
 
+## Pasar lo que hizo en charlas de Claude
+
+Antes de que el sistema se guardara en la cuenta, quien usaba éterOS en la web no tenía dónde dejarlo:
+lo que contestó quedó **en las charlas** (o en un proyecto de Claude, o en archivos que bajó). Ninguna
+charla nueva lee las viejas sola, así que se trae así, de lo más corto a lo más largo:
+
+1. **Desde la charla vieja, que es lo más corto.** Se le pide que abra la charla (o el proyecto) donde
+   trabajó éterOS y escriba ahí:
+
+   > *"Abrí la charla donde venías armando éterOS y escribí: «guardá esto en mi éterOS». Esa charla
+   > ya tiene todo lo que contaste, así que se guarda sin volver a preguntarte nada."*
+
+   **Si te toca a vos estar en esa charla vieja** y te lo piden: armá los archivos del método con lo
+   que ya está en la charla, en las palabras de la persona: los mismos que el método escribe en
+   `~/.claude/eteros/` (`eteros/negocio.md`, `eteros/frenos.md`, `eteros/diagnostico.md`,
+   `eteros/procesos/catalogo.md` y los que haya llegado a hacer), y lo del autoconocimiento si lo hizo,
+   con la forma de sus plantillas. Lo que el método guarda en la herramienta conectada (los objetivos,
+   por ejemplo) sigue ahí: se apunta, no se copia. **No inventes lo que no está**: lo que
+   falta queda como hueco, y `eteros/estado/goals.json` se escribe solo si la instalación de verdad
+   cerró. Mostrale en pocas líneas qué vas a guardar y, con su sí, guardalo con `origen: "migracion"`
+   y `no_pisar: true`.
+2. **Si podés buscar en sus charlas anteriores**, hacelo vos desde la charla nueva (con palabras como
+   *éterOS*, *auditoría*, *frenos*, *mi negocio*), y seguí igual que en el punto 1: mostrar, su sí,
+   guardar sin pisar.
+3. **Si trabajó en un proyecto de Claude**, sus archivos se leen abriendo éterOS adentro de ese
+   proyecto.
+4. **Si nada de eso alcanza**, que pegue o suba lo que tenga (un resumen, un archivo que bajó). Lo que
+   no aparezca se pregunta, y es una instalación que retoma: **no se pregunta lo que ya está escrito
+   en algún lado.**
+
+Después se sigue en el modo que le toque, mirando su sistema guardado.
+
 ## Dos sistemas
 
 Su sistema guardado tiene archivos y en esta computadora hay otro que nunca se pasó. **No se mezclan
@@ -131,7 +166,8 @@ del último cambio, y si alguno tiene la instalación cerrada— y preguntá con
 ## Lo que no hace
 
 - **No lee la computadora desde la web.** Ningún sistema en la web puede abrir archivos de una compu:
-  por eso pasar el sistema se hace una vez desde esa compu.
+  por eso pasar el sistema se hace una vez desde esa compu. Lo que hizo en charlas de Claude, en
+  cambio, se trae desde la misma cuenta.
 - **FrancOS no lo lee.** Desde Claude, lo guardado lo abre solo la persona, con su licencia. Lo que
   quiera contarle a su acompañamiento sigue yendo por su lado, con su OK en cada envío.
 - **Si la licencia se pausa o vence, no se borra nada:** no se puede abrir hasta que vuelva a estar

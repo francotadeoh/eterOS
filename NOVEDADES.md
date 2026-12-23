@@ -17,9 +17,9 @@ Qué podés hacer ahora que antes no. La versión de arriba es la última.
 **Tu sistema queda guardado en tu cuenta y lo usás desde la web de Claude**, el celular o cualquier
 computadora: lo que armás en la compu del trabajo lo ves en la de tu casa, con la misma cuenta.
 
-**Si ya lo tenías en tu computadora, se pasa solo y una sola vez**: abrís Claude Code en esa compu, le
-decís «pasá mi éterOS a la web» y listo. Tu auditoría, tus frenos y tus objetivos quedan como estaban,
-y en la compu queda una copia.
+**Lo que ya habías hecho se pasa una sola vez**: si lo venías armando en charlas de Claude, abrís esa
+charla y le decís «guardá esto en mi éterOS»; si lo tenías en tu computadora, abrís Claude Code ahí y le
+decís «pasá mi éterOS a la web». Tu auditoría, tus frenos y tus objetivos quedan como estaban.
 
 ---
 
