@@ -12,6 +12,17 @@ Qué podés hacer ahora que antes no. La versión de arriba es la última.
 
 ---
 
+## v2.0 — diciembre 2026
+
+**Tu sistema queda guardado en tu cuenta y lo usás desde la web de Claude**, el celular o cualquier
+computadora: lo que armás en la compu del trabajo lo ves en la de tu casa, con la misma cuenta.
+
+**Si ya lo tenías en tu computadora, se pasa solo y una sola vez**: abrís Claude Code en esa compu, le
+decís «pasá mi éterOS a la web» y listo. Tu auditoría, tus frenos y tus objetivos quedan como estaban,
+y en la compu queda una copia.
+
+---
+
 ## v1.9 — diciembre 2026
 
 **Los OK que te pide el sistema viven en un solo lugar**, cada uno con a quién está esperando. Lo que

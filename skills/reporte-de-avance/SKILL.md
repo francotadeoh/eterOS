@@ -24,6 +24,9 @@ persona, en esta conversación.
 
 ## Antes de empezar
 
+Si tenés las herramientas del sistema guardado (`sistema_listar`, `sistema_leer`), lo que abajo dice
+`~/.claude/eteros/` está en su sistema guardado en la cuenta, en `eteros/`: se lee de ahí.
+
 Leé `~/.claude/eteros/frenos.md` si existe y respetalo. Si un freno dice que algo no sale de la
 computadora, eso no va en el reporte. Si no podés leer los frenos, armá el reporte igual pero avisá
 que no los pudiste leer y dejá afuera todo lo que no sea tu propio avance.

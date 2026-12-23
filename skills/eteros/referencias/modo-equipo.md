@@ -310,9 +310,11 @@ tiene las instrucciones de `plantillas/proyecto-del-area.md`, el link está ahí
 con la que se conecta el Núcleo (*Cómo se instala*): *"¿Dónde mira el equipo cómo va el negocio?"*.
 La pregunta de si trabaja en más de una computadora no se hace: en Cowork no cambia nada.
 
-**Una persona sola, sin equipo, en Cowork, todavía no está resuelta:** sin Núcleo no hay dónde
-guardar el rastro. Se lo decís en una línea y le ofrecés Claude Code. No se arranca una instalación
-que se va a borrar al cerrar la ventana.
+**Una persona sola, sin equipo, en Cowork, guarda su rastro en su sistema guardado en la cuenta**, si
+éterOS le llega con su licencia: es `referencias/sistema-en-la-nube.md`, y ahí no hace falta Núcleo. Si
+no tiene esas herramientas, sin Núcleo no hay dónde guardar el rastro: se lo decís en una línea y le
+ofrecés conectar éterOS con su licencia o usar Claude Code. No se arranca una instalación que se va a
+borrar al cerrar la ventana.
 
 ### Qué cambia en Cowork
 
