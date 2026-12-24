@@ -38,6 +38,11 @@ sin nadie que mire.
 lo que la persona escribió sobre sí misma: eterOS lo lee de ahí, no lo copia. Si algún día instala
 eterOS, no se mueve nada.
 
+**Si tenés las herramientas del sistema guardado** (`sistema_listar`, `sistema_leer`,
+`sistema_guardar`), esta carpeta es `autoconocimiento/` en su sistema guardado en la cuenta, no una
+carpeta de la computadora: se lee y se escribe ahí, y así lo retoma desde la web o desde otra compu.
+Cómo se lee cada ruta lo dice la referencia `sistema-en-la-nube.md` del método de eterOS.
+
 **Esta tabla es el dueño único de la regla de retomar.** No la repitas en otro lado.
 
 | El último que existe en `~/.claude/autoconocimiento/` | Sigue |

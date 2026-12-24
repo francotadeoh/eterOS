@@ -144,7 +144,9 @@ Y no hace falta que vengas a fijarte: cuando sale una versión nueva, el sistema
 
 ### Qué necesitás
 
-1. **Claude Code** (la app de escritorio sirve, no hace falta terminal).
+1. **Claude Code** (la app de escritorio sirve, no hace falta terminal). **Si éterOS te llegó con una
+   licencia**, no hace falta: lo usás en la web de Claude, en el celular o en cualquier computadora, y
+   tu sistema queda guardado en tu cuenta de éterOS en vez de en tu máquina.
 2. **Que la máquina esté lista para que Claude Code trabaje**: en Mac eso suele ser Git y las
    herramientas de línea de comandos de Apple, y elegir una carpeta de trabajo. Se instala **una
    sola vez**, te lo va a pedir con tu contraseña, y **no es parte de eterOS**: es lo que necesita
@@ -261,6 +263,11 @@ Este repositorio es el instalador: **no recibe ni un dato tuyo.** El criterio y 
 sistema viven en tu máquina, en `~/.claude/eteros/`. Las herramientas que conectás desde Claude
 (conectores) quedan autorizadas en tu cuenta de Claude, no en este repo; una clave que cargues a
 mano en un archivo queda en tu computadora.
+
+**Si éterOS te llegó con una licencia, tu sistema queda guardado en tu cuenta de éterOS**, no en tu
+máquina: es lo que te deja usarlo desde la web y desde cualquier computadora. Desde Claude lo abre solo tu
+licencia, y FrancOS no lo lee. Si la licencia se pausa, no se borra nada, y lo podés borrar entero cuando quieras,
+pidiéndoselo al sistema.
 
 Pero no todo queda en tu máquina, y es a propósito:
 

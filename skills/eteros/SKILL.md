@@ -5,7 +5,7 @@ description: Instala y opera eterOS, un sistema operativo de negocio adentro de 
 
 # eterOS — instalador y operador
 
-> **Versión de este método: v1.9.** Es la que se compara contra `NOVEDADES.md` para saber qué hay de
+> **Versión de este método: v2.0.** Es la que se compara contra `NOVEDADES.md` para saber qué hay de
 > nuevo. Se sube junto con el título de arriba de `NOVEDADES.md`, en el mismo cambio, y tienen que decir
 > lo mismo.
 
@@ -24,6 +24,13 @@ orden:
 **Si corrés en Cowork, la carpeta de esta tabla no sobrevive a la sesión.** Antes de mirarla, leé
 `referencias/modo-equipo.md`, sección «En Cowork»: dice cómo saber dónde corrés y dónde se mira en
 vez de la carpeta. La regla de la tabla no cambia.
+
+**Si tenés las herramientas del sistema guardado (`sistema_listar`, `sistema_leer`,
+`sistema_guardar`), la carpeta de esta tabla es su sistema guardado en la cuenta, no una carpeta de la
+computadora.** Pasa en la web, en el celular y donde éterOS llegue con la licencia de la persona.
+Antes de mirar la tabla, leé `referencias/sistema-en-la-nube.md`: dice cómo se lee cada ruta, qué se
+pregunta si está vacío y cómo se pasa lo que tenía en su computadora. La regla de la tabla no cambia, y
+en todo este método, donde dice `~/.claude/eteros/`, se lee y se escribe ahí.
 
 **El disparador es `estado/goals.json` y no `negocio.md` a propósito.** `negocio.md` lo escribís al
 final del **paso 1**, cuando faltan siete: si fuera él el que abre OPERAR, el que contestó las siete
