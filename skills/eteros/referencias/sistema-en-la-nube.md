@@ -12,7 +12,7 @@ autoconocimiento en `~/.claude/autoconocimiento/`). Eso tiene dos problemas que 
 - **En la web de Claude (y en el celular) no hay una carpeta que dure.** Cada charla arranca con una
   carpeta vacía: el sistema la miraba, no encontraba nada y empezaba a instalar de cero. Lo que la
   persona contestaba se borraba al cerrar.
-- **Si usa la compu del trabajo y la de su casa, tiene dos sistemas distintos.** Lo que cargó en una
+- **Si usa dos computadoras, tiene dos sistemas distintos.** Lo que cargó en una
   no está en la otra, aunque sea la misma cuenta de Claude.
 
 **La solución es que el sistema viva en su cuenta de éterOS**, no en una computadora: un solo lugar,

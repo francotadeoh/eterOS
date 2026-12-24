@@ -14,8 +14,8 @@ Qué podés hacer ahora que antes no. La versión de arriba es la última.
 
 ## v2.0 — diciembre 2026
 
-**Tu sistema queda guardado en tu cuenta y lo usás desde la web de Claude**, el celular o cualquier
-computadora: lo que armás en la compu del trabajo lo ves en la de tu casa, con la misma cuenta.
+**Tu sistema queda guardado en tu cuenta**: lo abrís desde la web de Claude, el celular o cualquier
+computadora, y siempre encontrás lo último que hiciste.
 
 **Lo que ya habías hecho se pasa una sola vez**: si lo venías armando en charlas de Claude, abrís esa
 charla y le decís «guardá esto en mi éterOS»; si lo tenías en tu computadora, abrís Claude Code ahí y le
