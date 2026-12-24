@@ -14,7 +14,7 @@ Qué podés hacer ahora que antes no. La versión de arriba es la última.
 
 ## v2.0 — diciembre 2026
 
-**Tu sistema queda guardado en tu cuenta**: lo abrís desde la web de Claude, el celular o cualquier
+**Tu sistema queda guardado en tu cuenta.** Lo abrís desde la web de Claude, el celular o cualquier
 computadora, y siempre encontrás lo último que hiciste.
 
 **Lo que ya habías hecho se pasa una sola vez**: si lo venías armando en charlas de Claude, abrís esa
