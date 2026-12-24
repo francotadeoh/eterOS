@@ -137,6 +137,7 @@ _build/control-negativo-verificar.sh
 | `skills/eteros/referencias/modo-equipo.md` | **el dueño único del modo equipo**: varios socios del mismo negocio, cada uno con su instalación, y el negocio una sola vez en el Núcleo. La pregunta que lo abre está en el paso 0 |
 | `skills/eteros/plantillas/equipo.md`<br>`skills/eteros/plantillas/nucleo.html` | lo que queda en la computadora de cada socio (punteros, nada del negocio) y la página de Claude que puede hacer de Núcleo |
 | `skills/eteros/plantillas/proyecto-del-area.md`<br>`skills/eteros/referencias/guia-del-socio.md` | en Cowork: las instrucciones del proyecto compartido de un área (el puntero que en Claude Code es `equipo.md`) y lo que hace un socio el primer día |
+| `AYUDA.md` | **el dueño único de las respuestas de conexión y uso** de éterOS con licencia (conectarlo, qué se necesita, lo que ya tenía, trabas, frases de todos los días). Le habla a la persona y **el asistente de WhatsApp lo lee desde la etiqueta publicada más nueva**: si una versión cambia cómo se conecta o se usa, este archivo cambia en el mismo PR |
 | `skills/autoconocimiento/` | la etapa A del camino Emprender. **Funciona también suelto**, sin eterOS instalado: escribe en `~/.claude/autoconocimiento/`, nunca en `~/.claude/eteros/` |
 | `skills/auditor-de-procesos-pyme/` | el paso 2. Lo activa el método |
 | `skills/sistematizador-de-procesos/`<br>`skills/arquitecto-de-informacion/`<br>`skills/orquestador-de-skills/` | corren **después** del cierre. Ojo con el freno 3 |
