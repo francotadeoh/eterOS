@@ -21,7 +21,8 @@ auditoría, no esto.
 
 **Se ofrece una vez**, al cerrar la instalación (paso 8) o al cerrar un objetivo, en dos líneas: qué
 es y que se apaga cuando quiera. Si dice que no, no se vuelve a ofrecer en esa charla. Si la pide
-ella —*"quiero que me empujes"*, *"mandame algo todos los días"*—, es esto.
+ella —*"armemos mi acción diaria"* (la frase del aviso de la versión), *"quiero que me empujes"*,
+*"mandame algo todos los días"*—, es esto, aunque no se haya ofrecido antes.
 
 **Si `accion_diaria_guardar` contesta que su licencia no tiene el WhatsApp asociado**, primero
 `francos_vincular` (le manda una clave al asistente desde su número) y después se guarda.
