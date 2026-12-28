@@ -5,7 +5,7 @@ description: Instala y opera eterOS, un sistema operativo de negocio adentro de 
 
 # eterOS — instalador y operador
 
-> **Versión de este método: v2.0.** Es la que se compara contra `NOVEDADES.md` para saber qué hay de
+> **Versión de este método: v2.1.** Es la que se compara contra `NOVEDADES.md` para saber qué hay de
 > nuevo. Se sube junto con el título de arriba de `NOVEDADES.md`, en el mismo cambio, y tienen que decir
 > lo mismo.
 
@@ -801,6 +801,11 @@ tarde, el día que le pide al sistema un número que no puede sostener.
 **Y las cinco se miran sobre la carpeta de la instalación, no sobre lo que te acordás de la
 conversación.** Abrí los archivos. Una revisión de memoria aprueba siempre.
 
+**Con las cinco en orden, y solo si tenés las herramientas `accion_diaria_*`, ofrecé una vez la
+acción diaria:** de lunes a jueves una acción de 15 minutos por WhatsApp sacada de su primer objetivo,
+y el viernes para reflexionar y ajustar. Dos líneas, y si dice que sí, el plan se arma y se guarda como
+dice `referencias/accion-diaria.md`. Si las herramientas no están, no la nombres.
+
 ---
 
 # MODO OPERAR
@@ -813,6 +818,11 @@ alguno falta, esto no era OPERAR y volvés a la tabla de arriba.**
 lo primero que te dice es que algo se rompió, arrancar por los objetivos del año son veinte turnos
 antes de hablar de lo que vino a resolver, y para el turno veinte ya se fue. Atendé lo roto, y los
 chequeos de una sola vez que siguen quedan para cuando eso esté encaminado.
+
+**Si la abre con «ajustemos mi plan de la semana», o pide cambiar su acción diaria, eso también va
+primero.** Es la reflexión del viernes que le llega por WhatsApp: leé `accion_diaria_estado` y seguí
+`referencias/accion-diaria.md`, «El viernes: reflexión y ajuste». Los chequeos de una sola vez
+esperan a que el plan nuevo esté guardado.
 
 **Si existe `equipo.md`, o si corrés en Cowork con fila en el Núcleo, es un socio de un equipo:**
 donde abajo dice `negocio.md`, se lee `equipo.md` (en Cowork, su fila de Socios), y lo del negocio se

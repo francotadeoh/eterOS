@@ -12,6 +12,17 @@ Qué podés hacer ahora que antes no. La versión de arriba es la última.
 
 ---
 
+## v2.1 — enero 2027
+
+**Una acción de 15 minutos por día, por WhatsApp.** Le escribís a éterOS en Claude «armemos mi acción
+diaria» y arma con vos un plan corto sacado de tu auditoría y tu objetivo. Desde el lunes 4 de enero,
+de lunes a jueves te llega una acción a las 8:30 y la marcás con LISTO.
+
+**El viernes es para mirar la semana**: te llega tu microvictoria y ajustás el plan en Claude. Si venís
+rápido, le subimos la velocidad; si algo se trabó, lo achicamos. Lo apagás cuando quieras.
+
+---
+
 ## v2.0 — diciembre 2026
 
 **Tu sistema queda guardado en tu cuenta.** Lo abrís desde la web de Claude, el celular o cualquier

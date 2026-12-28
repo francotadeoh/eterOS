@@ -70,9 +70,11 @@ cuenta de Claude.
 
 ## Todos los días
 
-Tres frases:
+Cuatro frases:
 
 - «Cuál es mi próximo paso?», para empezar el día sabiendo qué hacer.
+- «Armemos mi acción diaria.», para que te llegue por WhatsApp una acción de 15 minutos de lunes a
+  jueves (y el viernes, «ajustemos mi plan de la semana»).
 - «Qué te mandé por WhatsApp?», para traer lo que contaste en la calle y seguir desde ahí.
 - «Guardá esto en mi éterOS.», para que lo bueno de una charla quede en tu sistema.
 
