@@ -68,7 +68,8 @@ cuenta de Claude.
   WhatsApp.
 - **Claude no me deja conectar un Notion porque soy invitada o invitado:** Notion solo deja conectar
   Claude a los miembros de un espacio, no a los invitados. Pedile a quien administra ese Notion que te
-  pase de invitado a miembro (Configuración, Personas) y después conectá Notion otra vez en Claude.
+  pase de invitado a miembro (Configuración, Personas); según el plan de ese Notion puede tener costo,
+  y lo decide quien lo administra. Después conectá Notion otra vez en Claude.
   No hace falta exportar ni copiar nada: así trabajás sobre la misma página.
 - **Sigo trabado:** mandá una captura de la pantalla por WhatsApp y lo vemos.
 
