@@ -33,7 +33,9 @@ Vale para todo el método y para los otros skills de éterOS:
 
 La ruta es siempre lo que sigue a `~/.claude/`. **Cada archivo se guarda entero**, no un pedazo: para
 cambiar una línea, se lee, se cambia y se guarda completo. Cada vez que se guarda queda la versión
-anterior, y `sistema_deshacer` la recupera si algo se pisó.
+anterior, y `sistema_deshacer` la recupera si algo se pisó. Lo que se borra va 30 días a una papelera
+(`sistema_papelera` la muestra, `sistema_restaurar` lo trae). Para juntar o reordenar archivos, guardá
+primero el nuevo y preguntá antes de borrar los viejos.
 
 **Con estas herramientas, no se escribe nada del sistema en una carpeta de la sesión**, ni siquiera
 en Claude Code: si se escribiera en dos lugares, a la semana habría dos sistemas distintos, que es el
@@ -171,7 +173,8 @@ del último cambio, y si alguno tiene la instalación cerrada— y preguntá con
 - **FrancOS no lo lee.** Desde Claude, lo guardado lo abre solo la persona, con su licencia. Lo que
   quiera contarle a su acompañamiento sigue yendo por su lado, con su OK en cada envío.
 - **Si la licencia se pausa o vence, no se borra nada:** no se puede abrir hasta que vuelva a estar
-  activa. Si la persona pide borrar todo, se borra (`sistema_borrar`, sin ruta), después de confirmar
-  que entiende que no vuelve.
+  activa. Si la persona pide borrar todo, va a la papelera (`sistema_borrar`, sin ruta) y se recupera
+  durante 30 días. Si quiere que no quede nada, se borra para siempre (`sistema_borrar` con
+  `para_siempre`), después de confirmar que entiende que no vuelve.
 - **En modo equipo no cambia nada:** lo del negocio sigue en el Núcleo. Lo guardado en la cuenta es lo
   de la persona, igual que su carpeta.
