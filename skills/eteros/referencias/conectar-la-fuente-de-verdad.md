@@ -164,6 +164,43 @@ que no tenga la máquina lista, y este lo paga solo el que no usa ninguna herram
 - **Si no quiere abrirla, es un hueco** con su motivo, igual que arriba. No se negocia y no se
   insiste.
 
+## Cuando la fuente es de otra persona y ella entró como invitada
+
+Pasa cuando la fuente de verdad vive en el Notion de otra persona (un socio, la pareja, la empresa) y
+quien instala entró a ese espacio **como invitada**. **Notion solo deja conectar su conector a los
+miembros de un espacio, no a los invitados:** al invitado le aparece un aviso de que no puede
+conectar y Notion rechaza el permiso. No es la persona, ni Claude, ni la instalación: es una regla de
+Notion, y se arregla de un solo lado, el de quien administra ese espacio.
+
+**No es ninguno de los dos huecos de arriba.** No es de la persona, porque ella quiere conectar. Y no
+es de la herramienta, porque Notion se conecta con un botón: lo que falta es un permiso de otro.
+
+1. **Decí la causa en una línea.** *"Notion no deja conectar Claude a quien es invitada en un
+   espacio, solo a quien es miembro. Por eso no te deja."* Callarla y decir "lo dejo anotado" deja a
+   la persona sin saber qué pedir ni a quién.
+2. **Dale el pedido listo para mandar a quien administra ese Notion**, en una línea: *"¿Me pasás de
+   invitada a miembro en tu Notion (Configuración, Personas)? Así lo conecto a mi Claude."* Pasar a
+   alguien a miembro puede tener costo según el plan de ese espacio: eso lo mira quien lo administra,
+   no se promete que es gratis.
+3. **Mientras tanto se sigue** con lo que no depende de esa página, y en `negocio.md` queda escrito:
+
+```yaml
+conexion: hueco
+conexion_motivo: es invitada en el Notion de otra persona; falta que la pasen a miembro
+```
+
+4. **Cuando la pasen a miembro**, se conecta Notion otra vez en Claude (si ya lo había intentado,
+   se quita y se vuelve a conectar) y **se comprueba leyendo la página**, igual que cualquier otra.
+
+**Nunca se propone exportar la página, copiarla, pegarla, subirla como archivo ni armarle una copia
+en su sistema guardado o en otro Notion.** Una copia de una fuente compartida se desactualiza el mismo
+día y deja dos versiones de lo mismo, una en cada lado: es el problema que el sistema vino a resolver.
+Tampoco se le ofrece abrir una herramienta al lado para lo que ya vive en esa página: la fuente
+existe y es de los dos.
+
+**Si quien administra decide no pasarla a miembro**, es su decisión: queda el hueco con ese motivo,
+no se insiste y no se busca una copia para rodearlo.
+
 ## Comprobar no es preguntar
 
 **Que la persona diga que apretó el botón no es una conexión comprobada.** La comprobación es que
@@ -257,6 +294,8 @@ No se disimula y no frena la instalación:
    el problema original con otro nombre. Sirven para lo suyo —un archivo, una fecha— y para nada más.
 5. **Mientras haya hueco entero, el disco es la fuente de verdad provisoria** y se dice que es
    provisoria, con fecha. Un derivado con fecha de corte visible, nunca una segunda copia editable.
+   Si la fuente es compartida con otra persona y falta un permiso suyo, no hay copia provisoria: ver
+   *Cuando la fuente es de otra persona y ella entró como invitada*.
 
 ## En modo equipo, si el equipo no quiere sumar una herramienta
 
