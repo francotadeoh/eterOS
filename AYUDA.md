@@ -66,6 +66,11 @@ cuenta de Claude.
 - **No veo lo que mandé por WhatsApp:** tarda hasta 5 minutos. Después abrí un chat en Claude y
   escribí «Qué te mandé por WhatsApp?». Llega lo que mandás desde que lo uniste; lo anterior queda en
   WhatsApp.
+- **Claude no me deja conectar un Notion porque soy invitada o invitado:** Notion solo deja conectar
+  Claude a los miembros de un espacio, no a los invitados. Pedile a quien administra ese Notion que te
+  pase de invitado a miembro (Configuración, Personas); según el plan de ese Notion puede tener costo,
+  y lo decide quien lo administra. Después conectá Notion otra vez en Claude.
+  No hace falta exportar ni copiar nada: así trabajás sobre la misma página.
 - **Sigo trabado:** mandá una captura de la pantalla por WhatsApp y lo vemos.
 
 ## Todos los días
